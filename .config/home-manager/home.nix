@@ -76,6 +76,12 @@ in
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.shellAliases.pip = "noglob pip";
+  # --impure is required: configuration.nix locates the gitignored,
+  # machine-specific hardware-configuration.nix via runtime filesystem
+  # probing (see .config/nixos/README-HARDWARE-CONFIG.md), which pure
+  # flake evaluation can't see.
+  home.shellAliases.nixos-switch =
+    "sudo nixos-rebuild switch --flake ~/workspace/dotfiles/.config/nixos#localhost-nixos --impure";
   home.packages = with pkgs; [
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
