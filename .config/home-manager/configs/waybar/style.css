@@ -194,3 +194,12 @@ window menu menuitem:hover {
 #custom-notifications.dnd {
     color: #ee2e24;
 }
+
+#keyboard-state label {
+    padding: 0 4px;
+    opacity: 0.4;
+}
+
+#keyboard-state label.locked {
+    opacity: 1;
+}

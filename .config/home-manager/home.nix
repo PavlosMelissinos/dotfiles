@@ -346,6 +346,13 @@ in
     LANG="en_US.UTF-8";
     LC_ALL="en_US.UTF-8";
 
+    # nixpkgs renamed opencode's OPENCODE_CHANNEL from "stable" to
+    # "latest"/"prod" (nixpkgs#558549); without this, opencode opens a
+    # fresh opencode.db instead of the real session history in
+    # opencode-stable.db. Pin it explicitly so it's stable across
+    # whichever nixpkgs revision ends up building opencode.
+    OPENCODE_DB = "opencode-stable.db";
+
     # PyEnv configuration
     PYENV_ROOT = "$XDG_DATA_HOME/pyenv";
   };
@@ -613,6 +620,8 @@ in
     notify = true;
     tray = "auto";
   };
+
+  services.swayosd.enable = true;
 
   dbus.packages = [ pkgs.gvfs ];
 

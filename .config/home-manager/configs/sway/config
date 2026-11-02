@@ -416,6 +416,19 @@ bindsym --to-code {
 bindsym print exec grim -g "$(slurp)" - | swappy -f -
 bindsym Shift+print exec grim - | swappy -f -
 
+# SwayOSD pop-ups for Caps/Num/Scroll Lock
+#
+# Deliberately generic (no --input-device scoping): a per-device binding
+# would only fire for keyboards enumerated here, going silent on any other
+# keyboard (e.g. a new one, or one used elsewhere). Each physical
+# keyboard's lock-key LED is independent (see PROP-0019 — sway's default
+# `keyboard_grouping smart` only syncs the active layout, not lock state),
+# so swayosd-client's own device auto-pick can occasionally show a
+# different keyboard's LED than the one just pressed. That desync is
+# accepted in exchange for always getting a pop-up, on any keyboard.
+bindsym --release Caps_Lock exec swayosd-client --caps-lock
+bindsym --release Num_Lock exec swayosd-client --num-lock
+bindsym --release Scroll_Lock exec swayosd-client --scroll-lock
 
 # Drag floating windows by holding down $mod and left mouse button.
 # Resize them with right mouse button + $mod.
