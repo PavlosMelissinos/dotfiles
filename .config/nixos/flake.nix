@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -17,9 +18,21 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, nix-software-center, dotfiles }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager
+            , nix-software-center, dotfiles }:
     let
       lib = nixpkgs.lib;
+
+      # Mirrors the overlay in ../home-manager/flake.nix: beeper,
+      # claude-code and opencode move fast enough that the stable
+      # channel lags behind compatibility requirements (e.g. Beeper's
+      # server-side account-schema migrations), so pull just those
+      # three from unstable.
+      unstable-pkgs = import nixpkgs-unstable {
+        system = "x86_64-linux";
+        config.allowUnfreePredicate = pkg:
+          builtins.elem (lib.getName pkg) [ "beeper" "claude-code" ];
+      };
 
       # Both pavlos and pmelissinos exist as plain system accounts on
       # every machine (see users.users in configuration.nix), but each
@@ -48,6 +61,15 @@
         system = "x86_64-linux";
         modules = [
           ./configuration.nix
+          ({ ... }: {
+            nixpkgs.overlays = [
+              (final: prev: {
+                beeper = unstable-pkgs.beeper;
+                claude-code = unstable-pkgs.claude-code;
+                opencode = unstable-pkgs.opencode;
+              })
+            ];
+          })
           home-manager.nixosModules.home-manager
           ({ config, lib, ... }:
             let
