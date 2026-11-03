@@ -1,7 +1,10 @@
 # ADR-0010: Home Manager Flakes Migration
 
 **Date**: 2025-08-11
-**Status**: Accepted
+**Status**: Partially superseded by
+[ADR-0016](0016-single-home-manager-activation-path.md) (the standalone
+`home-manager switch --flake .` workflow is gone; flakes over channels
+otherwise stands)
 
 ## Context
 

@@ -14,9 +14,10 @@ _Generated 2026-05-04_
 | 8 | [ADR-0007: Git Commit Message Standards](0007-git-commit-message-standards) | Accepted | 2025-07-27 |
 | 9 | [ADR-0008: Viber AppImage Packaging Solution](0008-viber-appimage-packaging-solution) | Superseded by ADR-0012 | 2025-07-28 |
 | 10 | [ADR-0009: Complete Guix Package Manager Elimination](0009-complete-guix-elimination) | Accepted   | 2025-08-06   |
-| 11 | [ADR-0010: Home Manager Flakes Migration](0010-home-manager-flakes-migration) | Accepted | 2025-08-11 |
+| 11 | [ADR-0010: Home Manager Flakes Migration](0010-home-manager-flakes-migration) | Partially superseded by ADR-0016 | 2025-08-11 |
 | 12 | [ADR-0011: Viber nixGL Integration and Dynamic Icon Extraction](0011-viber-nixgl-integration) | Superseded by ADR-0012 | 2025-08-11 |
 | 13 | [ADR-0012: Native Viber Package and nixGL Removal on NixOS](0012-native-viber-and-nixgl-removal) | Accepted | 2026-09-28 |
 | 14 | [ADR-0013: Manage Claude Code via home-manager XDG configDir](0013-claude-code-xdg-config) | Accepted | 2026-09-29 |
 | 15 | [ADR-0014: systemd-resolved for VPN DNS Failover](0014-systemd-resolved-for-vpn-dns) | Accepted | 2026-10-31 |
 | 16 | [ADR-0015: NetworkManager-Managed VPN Instead of Raw OpenVPN](0015-networkmanager-managed-vpn) | Accepted | 2026-11-02 |
+| 17 | [ADR-0016: Single Home Manager Activation Path via NixOS Module](0016-single-home-manager-activation-path) | Accepted | 2026-11-03 |

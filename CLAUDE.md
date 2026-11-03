@@ -13,11 +13,23 @@ terminal applications, and various GUI tools.
 ## Package Management & Configuration
 
 ### home-manager (Nix Flakes) - SOLE PACKAGE MANAGER
-- **Configuration**: Flake-based setup in `.config/home-manager/`
-  - `flake.nix` - Inputs and configuration structure
-  - `home.nix` - Package and service declarations  
-  - `flake.lock` - Pinned package versions for reproducibility
-- **Apply changes**: `home-manager switch --flake .` (from `.config/home-manager/`)
+- **Configuration**: `.config/home-manager/home.nix` (plus `modules/` and
+  `configs/`) declares packages and services, but has no flake of its own
+  — it's imported by the NixOS flake (`.config/nixos/flake.nix`), which is
+  the **only** activation path. See
+  [ADR-0016](docs/architecture/adr/0016-single-home-manager-activation-path.md):
+  a standalone `.config/home-manager/flake.nix` used to exist and could be
+  applied without sudo, but its independently-pinned nixpkgs silently drifted
+  from the NixOS flake's, which is what broke Beeper (stale package served
+  from `$PATH` with no error). It was removed for that reason.
+- **Apply changes**:
+  `sudo nixos-rebuild switch --flake ~/workspace/dotfiles/.config/nixos#localhost-nixos --impure`
+  (or the `nixos-switch` shell alias, which wraps the same command).
+  `--impure` is required because `hardware-configuration.nix` is
+  gitignored and located via runtime filesystem probing (see
+  `.config/nixos/README-HARDWARE-CONFIG.md`), which pure flake evaluation
+  can't see. **Requires sudo for every change** — this is the deliberate
+  tradeoff ADR-0016 makes in exchange for a single nixpkgs pin.
 - **Manages 95+ packages**: ALL development tools, desktop applications,
   Wayland environment, system libraries
 - **No nixGL**: NixOS provides the graphics stack directly; nixGL was removed
@@ -62,8 +74,10 @@ terminal applications, and various GUI tools.
 
 ### System Management
 ```bash
-# Apply home-manager flake configuration (primary package management)
-cd ~/.config/home-manager && home-manager switch --flake .
+# Apply home-manager + system configuration (sole activation path)
+nixos-switch
+# equivalent to:
+sudo nixos-rebuild switch --flake ~/workspace/dotfiles/.config/nixos#localhost-nixos --impure
 
 # System package updates (DNF for base system only)
 sudo dnf update
@@ -72,23 +86,23 @@ sudo dnf update
 swaymsg reload
 
 # Update flake inputs (like package updates in traditional package managers)
-cd ~/.config/home-manager && nix flake update
+cd ~/workspace/dotfiles/.config/nixos && nix flake update
 ```
 
 ### Package Management (Flakes)
 ```bash
-# Modern flake-based workflow (since 2025-08-11)
-cd ~/.config/home-manager
+cd ~/workspace/dotfiles/.config/nixos
 
-# 1. Edit home.nix to add/remove packages
+# 1. Edit ../home-manager/home.nix to add/remove packages
 # 2. Apply configuration
-home-manager switch --flake .
+nixos-switch   # see ADR-0016; sudo required every time
 
 # 3. Update packages (updates flake.lock)
 nix flake update
 
-# 4. Pin specific inputs if needed  
+# 4. Pin specific inputs if needed
 nix flake lock --update-input nixpkgs
+nix flake lock --update-input nixpkgs-unstable
 ```
 
 ## Authentication & Security
@@ -148,6 +162,27 @@ drivers. It was removed after the migration to NixOS. See
 - Same "no internet" symptom while the work VPN is connected has a different
   cause: DNS stalls ~13s per lookup because the tunnel doesn't replace the
   dead Wi-Fi-supplied resolvers. See ADR-0014.
+
+## Documentation Structure (Diataxis)
+
+This repo's `docs/` follows [Diataxis](https://diataxis.fr): documentation
+is split by what the reader is trying to do, not by topic. Search these
+before re-diagnosing something from scratch or re-deriving a decision that
+was already made:
+
+- **Explanation** — *why* a system is built the way it is.
+  `docs/architecture/adr/` (indexed in its `README.md`). Read when you need
+  the reasoning behind a design choice, or before proposing something that
+  might contradict a past decision.
+- **How-to / runbooks** — task-oriented recovery procedures for specific,
+  previously-diagnosed operational failures. `docs/runbooks/` (indexed in
+  its `README.md`). Read when something breaks that matches a known
+  symptom; add a new one when you resolve a non-obvious failure that could
+  plausibly recur.
+
+Keep new material in the quadrant it belongs to rather than piling
+everything into this file — `CLAUDE.md` is session-start context, not a
+knowledge base; ADRs and runbooks are where depth belongs.
 
 ## Architecture Decisions & Process
 
