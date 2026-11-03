@@ -402,9 +402,6 @@ in
     # Boot and system maintenance
     nixos-option
 
-    # Home Manager for standalone usage
-    home-manager
-
     # userspace but common
     foot
     wl-clipboard
