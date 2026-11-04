@@ -53,6 +53,7 @@ in
       if existing != []
       then builtins.head existing
       else throw "No hardware-configuration.nix found in any expected location")
+    ./vikunja.nix  # Vikunja - project management
   ];
 
   # Boot loader configuration (GRUB for EFI)
