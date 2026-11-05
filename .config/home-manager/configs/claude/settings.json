@@ -6,7 +6,8 @@
   "model": "opusplan",
   "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true,
+    "langfuse-observability@langfuse-observability": true
   },
   "modelSettings": {
     "claude-sonnet-5": {
@@ -19,5 +20,26 @@
     "commit": "",
     "pr": "",
     "sessionUrl": false
+  },
+  "extraKnownMarketplaces": {
+    "langfuse-observability": {
+      "source": {
+        "source": "github",
+        "repo": "langfuse/Claude-Observability-Plugin"
+      }
+    }
+  },
+  "pluginConfigs": {
+    "langfuse-observability@langfuse-observability": {
+      "options": {
+        "LANGFUSE_BASE_URL": "https://cloud.langfuse.com",
+        "LANGFUSE_USER_ID": "pavlos@claude-code@work",
+        "CC_LANGFUSE_DEBUG": false,
+        "CC_LANGFUSE_SKILL_TAGS": true,
+        "CC_LANGFUSE_CAPTURE_SKILL_CONTENT": false,
+        "CC_LANGFUSE_CAPTURE_IMAGES": true,
+        "CC_LANGFUSE_STATE_DIR": "/home/pmelissinos/.local/state/claude/langfuse"
+      }
+    }
   }
 }

@@ -30,6 +30,44 @@ let
     "skills"
   ];
 
+  # Per-machine plugin options that live in ~/.config/claude/settings.json
+  # (entered once via /plugin configure) but must never reach git. They are
+  # stripped before comparing, hashing and capturing settings.json, and
+  # re-applied from the live file when a repo update is deployed over it.
+  # See ADR-0017.
+  claudeLocalOptionKeys = [ "LANGFUSE_PUBLIC_KEY" "LANGFUSE_SECRET_KEY" ];
+  jq = "${pkgs.jq}/bin/jq";
+
+  claudeSettingsStrip = pkgs.writeText "claude-settings-strip.jq" ''
+    if .pluginConfigs then
+      .pluginConfigs |= map_values(
+        if .options then
+          .options |= del(${lib.concatMapStringsSep ", " (k: ".${k}")
+            claudeLocalOptionKeys})
+        else . end)
+    else . end
+  '';
+
+  claudeSettingsKeep = pkgs.writeText "claude-settings-keep.jq" ''
+    (.pluginConfigs // {})
+    | map_values({options: ((.options // {})
+        | with_entries(select(.key | IN(${lib.concatMapStringsSep ", "
+            (k: ''"${k}"'') claudeLocalOptionKeys}))))})
+    | with_entries(select(.value.options | length > 0))
+  '';
+
+  # norm <label> <file>: the comparable form of a tracked file. Only
+  # settings.json is rewritten; if it is not valid JSON, fall back to the
+  # raw bytes so a broken file is reported rather than silently emptied.
+  claudeNorm = pkgs.writeShellScript "claude-norm" ''
+    if [ "$1" = settings.json ]; then
+      ${jq} --indent 2 -f ${claudeSettingsStrip} "$2" 2>/dev/null \
+        || cat "$2"
+    else
+      cat "$2"
+    fi
+  '';
+
   # Shared by claude-config-capture and claude-config-check: walks the
   # tracked top-level names, diffing the live copy under $live against the
   # repo copy under $repo (skills/synced is always excluded). $mode is
@@ -74,7 +112,9 @@ let
           liveFile="$live/$top/$rel"; repoFile="$repo/$top/$rel"; label="$top/$rel"
         fi
 
-        if [ -e "$liveFile" ] && [ -e "$repoFile" ] && cmp -s "$liveFile" "$repoFile"; then
+        if [ -e "$liveFile" ] && [ -e "$repoFile" ] \
+          && cmp -s <(${claudeNorm} "$label" "$liveFile") \
+                    <(${claudeNorm} "$label" "$repoFile"); then
           continue
         fi
         any=1
@@ -86,7 +126,8 @@ let
 
         echo "=== $label ==="
         if [ -e "$liveFile" ] && [ -e "$repoFile" ]; then
-          diff -u "$repoFile" "$liveFile" || true
+          diff -u <(${claudeNorm} "$label" "$repoFile") \
+                  <(${claudeNorm} "$label" "$liveFile") || true
         elif [ -e "$liveFile" ]; then
           echo "(new in ~/.config/claude, not yet in the repo)"
         else
@@ -103,8 +144,9 @@ let
             stateFile="$state/$label.sha256"
             if [ -e "$liveFile" ]; then
               mkdir -p "$(dirname "$repoFile")" "$(dirname "$stateFile")"
-              cp "$liveFile" "$repoFile"
-              sha256sum "$liveFile" | cut -d' ' -f1 > "$stateFile"
+              ${claudeNorm} "$label" "$liveFile" > "$repoFile"
+              ${claudeNorm} "$label" "$liveFile" | sha256sum \
+                | cut -d' ' -f1 > "$stateFile"
               echo "Captured $label. Review with: git -C ${claudeDotfilesRepo} diff -- .config/home-manager/configs/claude/$top"
             else
               rm -f "$repoFile" "$stateFile"
@@ -164,7 +206,30 @@ in
       liveFile="$claudeLive/$relPath"
       stateFile="$claudeState/$relPath.sha256"
       run mkdir -p "$(dirname "$liveFile")" "$(dirname "$stateFile")"
-      srcHash=$(sha256sum "$srcFile" | cut -d' ' -f1)
+      # Hashes are over the normalized form (machine-local plugin keys
+      # removed from settings.json), so per-machine keys in the live file
+      # never count as an uncaptured edit. See ADR-0017.
+      srcHash=$(${claudeNorm} "$relPath" "$srcFile" | sha256sum | cut -d' ' -f1)
+
+      # Deploy $srcFile over $liveFile. For settings.json, re-apply the
+      # live file's machine-local keys so a repo update doesn't wipe them.
+      deploy() {
+        if [[ "$relPath" == settings.json ]] && [[ -e "$liveFile" ]]; then
+          keep=$(${jq} -f ${claudeSettingsKeep} "$liveFile" 2>/dev/null || echo '{}')
+          tmp=$(mktemp)
+          if ${jq} --indent 2 --argjson keep "$keep" \
+              'if ($keep | length) > 0 then . * {pluginConfigs: $keep} else . end' \
+              "$srcFile" > "$tmp"; then
+            run install -m644 "$tmp" "$liveFile"
+          else
+            run install -m644 "$srcFile" "$liveFile"
+          fi
+          rm -f "$tmp"
+        else
+          run install -m644 "$srcFile" "$liveFile"
+        fi
+        run bash -c "printf '%s' \"$srcHash\" > \"$stateFile\""
+      }
 
       # Bootstrap: an earlier generation deployed this path as a
       # read-only symlink into the Nix store (programs.claude-code's own
@@ -175,12 +240,11 @@ in
       fi
 
       if [[ ! -e "$liveFile" ]]; then
-        run install -m644 "$srcFile" "$liveFile"
-        run bash -c "printf '%s' \"$srcHash\" > \"$stateFile\""
+        deploy
         continue
       fi
 
-      liveHash=$(sha256sum "$liveFile" | cut -d' ' -f1)
+      liveHash=$(${claudeNorm} "$relPath" "$liveFile" | sha256sum | cut -d' ' -f1)
       recordedHash=$(cat "$stateFile" 2>/dev/null || echo "")
 
       if [[ "$liveHash" != "$recordedHash" ]]; then
@@ -189,8 +253,7 @@ in
       fi
 
       if [[ "$srcHash" != "$recordedHash" ]]; then
-        run install -m644 "$srcFile" "$liveFile"
-        run bash -c "printf '%s' \"$srcHash\" > \"$stateFile\""
+        deploy
       fi
     done < <(find "$claudeSrc" -type f -print0)
   '';

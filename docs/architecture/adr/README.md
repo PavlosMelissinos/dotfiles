@@ -21,3 +21,4 @@ _Generated 2026-05-04_
 | 15 | [ADR-0014: systemd-resolved for VPN DNS Failover](0014-systemd-resolved-for-vpn-dns) | Accepted | 2026-10-31 |
 | 16 | [ADR-0015: NetworkManager-Managed VPN Instead of Raw OpenVPN](0015-networkmanager-managed-vpn) | Accepted | 2026-11-02 |
 | 17 | [ADR-0016: Single Home Manager Activation Path via NixOS Module](0016-single-home-manager-activation-path) | Accepted | 2026-11-03 |
+| 18 | [ADR-0017: Machine-local plugin keys in Claude Code settings](0017-claude-settings-machine-local-keys) | Accepted | 2026-11-05 |
