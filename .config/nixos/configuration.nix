@@ -262,7 +262,16 @@ in
   # XDG Desktop Portal for Wayland
   xdg.portal = {
     enable = true;
-    wlr.enable = true; # For wlroots-based compositors like Sway
+    wlr = {
+      enable = true; # For wlroots-based compositors like Sway
+      # The NixOS unit runs with a minimal PATH, so xdpw's fallback
+      # chooser list (slurp, wofi, ...) can't find anything and
+      # multi-monitor screen sharing fails with "no output found".
+      settings.screencast = {
+        chooser_type = "simple";
+        chooser_cmd = "${pkgs.slurp}/bin/slurp -f %o -or";
+      };
+    };
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   };
 
