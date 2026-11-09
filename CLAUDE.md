@@ -152,7 +152,8 @@ drivers. It was removed after the migration to NixOS. See
 - Coming back from sleep doesn't restore laptop screen
 - Firefox-wayland crashes when reloading sway/returning from sleep
 - Waybar occasionally disappears (restart with `nohup waybar &`)
-- Some applications don't respect XDG directories (Firefox, Thunderbird, Kodi)
+- Some applications don't respect XDG directories (Thunderbird, Viber,
+  ssh, gnupg); most others are relocated via env vars, see ADR-0018
 - Apps (Viber, GNOME/GTK apps) wrongly report "no internet" after a Wi-Fi
   drop even though the network works: NetworkManager's connectivity check
   got stuck on a stale guess. Fixed generally by enabling
