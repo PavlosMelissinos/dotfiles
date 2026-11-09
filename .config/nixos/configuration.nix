@@ -473,6 +473,9 @@ in
 
       # Optimize store
       auto-optimise-store = true;
+
+      # Keep ~/.nix-profile and ~/.nix-defexpr out of ~ (ADR-0018)
+      use-xdg-base-directories = true;
     };
 
     # Garbage collection

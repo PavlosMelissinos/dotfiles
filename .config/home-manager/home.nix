@@ -33,6 +33,21 @@ let
         --replace-fail "$out/opt/viber/Viber" "$out/bin/viber"
     '';
   });
+
+  # Kodi hardcodes ~/.kodi unless KODI_DATA is set. It is launched from
+  # wofi/sway, which may not carry shell session variables, so bake the
+  # default into the binaries. (ADR-0018)
+  kodi-xdg = pkgs.symlinkJoin {
+    name = "kodi-xdg";
+    paths = [ pkgs.kodi ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      for bin in $out/bin/*; do
+        wrapProgram "$bin" --run \
+          'export KODI_DATA="''${KODI_DATA:-''${XDG_DATA_HOME:-$HOME/.local/share}/kodi}"'
+      done
+    '';
+  };
 in
 {
   imports = [
@@ -215,7 +230,7 @@ in
     imagemagick
     imv
     inkscape
-    kodi
+    kodi-xdg
     krita
     libglvnd
     libGL
@@ -353,6 +368,25 @@ in
 
     # PyEnv configuration
     PYENV_ROOT = "$XDG_DATA_HOME/pyenv";
+
+    # Per-app relocation out of ~ (ADR-0018). Set here, not in .zprofile,
+    # so non-login and graphical sessions get them too.
+    AWS_CONFIG_FILE = "$XDG_CONFIG_HOME/aws/config";
+    AWS_SHARED_CREDENTIALS_FILE = "$XDG_CONFIG_HOME/aws/credentials";
+    CARGO_HOME = "$XDG_DATA_HOME/cargo";
+    JUPYTER_CONFIG_DIR = "$XDG_CONFIG_HOME/jupyter";
+    NPM_CONFIG_USERCONFIG = "$XDG_CONFIG_HOME/npm/npmrc";
+    NPM_CONFIG_CACHE = "$XDG_CACHE_HOME/npm";
+    PGPASSFILE = "$XDG_CONFIG_HOME/pg/pgpass";
+    TMUX_PLUGIN_MANAGER_PATH = "$XDG_DATA_HOME/tmux/plugins";
+    _JAVA_OPTIONS = "-Djava.util.prefs.userRoot=$XDG_CONFIG_HOME/java";
+    KUBECONFIG = "$XDG_CONFIG_HOME/kube/config";
+    KUBECACHEDIR = "$XDG_CACHE_HOME/kube";
+    AZURE_CONFIG_DIR = "$XDG_DATA_HOME/azure";
+    NUGET_PACKAGES = "$XDG_CACHE_HOME/NuGetPackages";
+    DOTNET_CLI_HOME = "$XDG_DATA_HOME/dotnet";
+    CHECKPOINT_DISABLE = "1"; # terraform/packer phone-home + ~/.terraform.d
+    WGETRC = "$XDG_CONFIG_HOME/wgetrc";
   };
 
   # Clean PATH management through home-manager
@@ -453,6 +487,11 @@ in
   xdg.configFile."zsh/.zprofile".source = ./configs/zsh/.zprofile;
   xdg.configFile."zsh/path-management.zsh".source =
     ./configs/zsh/path-management.zsh;
+
+  # wget hardcodes ~/.wget-hsts; point it at the cache dir via WGETRC.
+  xdg.configFile."wgetrc".text = ''
+    hsts-file = ${config.xdg.cacheHome}/wget-hsts
+  '';
 
   # TODO(xdg): migrate the remaining raw configs in ../<app> into
   # ./configs/<app> and deploy them via xdg.configFile:
