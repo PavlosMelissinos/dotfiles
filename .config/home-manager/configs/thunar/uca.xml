@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1789640024209596-1</unique-id>
+	<command>foot -D %f</command>
+	<description>Open a foot terminal in this directory</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>emacs</icon>
+	<name>Open in Emacs</name>
+	<submenu></submenu>
+	<unique-id>1789640024209596-2</unique-id>
+	<command>emacsclient -c -a "" %F</command>
+	<description>Open the selection in Emacs</description>
+	<range>*</range>
+	<patterns>*</patterns>
+	<directories/>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+<action>
+	<icon>edit-copy</icon>
+	<name>Copy Path</name>
+	<submenu></submenu>
+	<unique-id>1789640024209596-3</unique-id>
+	<command>sh -c 'printf %s "$1" | wl-copy' _ %f</command>
+	<description>Copy the full path to the clipboard</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+<action>
+	<icon>system-lock-screen</icon>
+	<name>Open as Root</name>
+	<submenu></submenu>
+	<unique-id>1789640024209596-4</unique-id>
+	<command>thunar admin://%f</command>
+	<description>Browse this directory with admin rights</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+</actions>

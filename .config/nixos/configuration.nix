@@ -499,6 +499,21 @@ in
   # Enable D-Bus
   services.dbus.enable = true;
 
+  # Thunar: plugins must be wired in here (not home.packages) so the
+  # wrapped Thunar can find them via THUNARX_DIRS.
+  programs.thunar = {
+    enable = true;
+    plugins = with pkgs; [
+      thunar-archive-plugin
+      thunar-media-tags-plugin
+      thunar-volman
+      thunar-vcs-plugin
+    ];
+  };
+  programs.xfconf.enable = true; # persist Thunar preferences
+  services.gvfs.enable = true; # trash, admin://, smb/sftp, MTP
+  services.tumbler.enable = true; # thumbnails
+
   # Enable systemd user services
   systemd.user.services = { };
 
