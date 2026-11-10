@@ -743,7 +743,10 @@
   (magit-log-margin '(t "%Y-%m-%d " magit-log-margin-width t 18))
   :hook ((magit-mode-hook . (lambda ()
                               (setq fill-column 72)
-                              (auto-fill-mode t))))
+                              (auto-fill-mode t)
+                              ;; `%f' is empty for non-file buffers; `%b'
+                              ;; shows the repo in "magit: <repo>".
+                              (setq-local frame-title-format "%b (%m) %n"))))
   :config
   (global-set-key (kbd "C-c C-g") 'magit-status)
   (global-set-key (kbd "C-x g") 'magit-status))
