@@ -23,11 +23,11 @@
     let
       lib = nixpkgs.lib;
 
-      # Mirrors the overlay in ../home-manager/flake.nix: beeper,
-      # claude-code and opencode move fast enough that the stable
-      # channel lags behind compatibility requirements (e.g. Beeper's
-      # server-side account-schema migrations), so pull just those
-      # three from unstable.
+      # Packages pulled from unstable via the overlay below: either they
+      # move fast enough that the stable channel lags behind
+      # compatibility requirements (e.g. Beeper's server-side
+      # account-schema migrations: beeper, claude-code, opencode), or
+      # they aren't in the stable channel yet (photocraft).
       unstable-pkgs = import nixpkgs-unstable {
         system = "x86_64-linux";
         config.allowUnfreePredicate = pkg:
@@ -67,6 +67,7 @@
                 beeper = unstable-pkgs.beeper;
                 claude-code = unstable-pkgs.claude-code;
                 opencode = unstable-pkgs.opencode;
+                photocraft = unstable-pkgs.photocraft;
               })
             ];
           })

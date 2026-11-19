@@ -245,6 +245,7 @@ in
     nix-software-center.packages.${pkgs.system}.default
     nomacs
     nyxt
+    photocraft
     pidgin
     (pkgs.writeShellScriptBin "publii" ''
       export LD_LIBRARY_PATH="${pkgs.libsecret}/lib:$LD_LIBRARY_PATH"
