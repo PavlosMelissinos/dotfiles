@@ -32,8 +32,20 @@
 (add-to-list 'auto-mode-alist '("\\.tsx\\'" . tsx-ts-mode))
 
 ;; ENV VARIABLES
+;; The checkout can live anywhere. `nixos-switch` records it at
+;; ~/.config/dotfiles, so the tracked config never needs to know the path.
+(defconst dotfiles-home
+  (let* ((env (getenv "DOTFILES_DIR"))
+         (pointer (expand-file-name "~/.config/dotfiles"))
+         (dir (or (and env (file-directory-p env) env)
+                  (and (file-directory-p pointer) pointer))))
+    (when dir
+      (file-name-as-directory (file-truename dir)))))
+
 (defconst emacs-config-home user-emacs-directory)
-(defconst emacs-config-home-writable (expand-file-name "~/.config/home-manager/configs/emacs/"))
+(defconst emacs-config-home-writable
+  (when dotfiles-home
+    (expand-file-name ".config/home-manager/configs/emacs/" dotfiles-home)))
 (defconst emacs-cache-home (expand-file-name "emacs/" (or (getenv "XDG_CACHE_HOME") "~/.cache/")))
 (defconst emacs-data-home (expand-file-name "emacs/" (or (getenv "XDG_DATA_HOME") "~/.local/share/")))
 (defconst emacs-state-home (expand-file-name "emacs/" (or (getenv "XDG_STATE_HOME") "~/.local/state/")))
@@ -74,9 +86,14 @@
   (find-file (concat emacs-config-home "init.el")))
 
 (defun init ()
-  "Edit your init file."
+  "Edit the tracked init.el in the dotfiles checkout."
   (interactive)
-  (find-file (concat emacs-config-home-writable "init.el")))
+  (let ((file (and emacs-config-home-writable
+                   (expand-file-name "init.el" emacs-config-home-writable))))
+    (if (and file (file-exists-p file))
+        (find-file file)
+      (user-error "Dotfiles checkout not found; run `nixos-switch` from the repo, or create %s"
+                  (expand-file-name "~/.config/dotfiles")))))
 
 (setq package-archives
       '(("GNU ELPA"  . "https://elpa.gnu.org/packages/")

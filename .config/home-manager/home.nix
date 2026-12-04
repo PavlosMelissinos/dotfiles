@@ -76,13 +76,45 @@ in
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.shellAliases.pip = "noglob pip";
-  # --impure is required: configuration.nix locates the gitignored,
-  # machine-specific hardware-configuration.nix via runtime filesystem
-  # probing (see .config/nixos/README-HARDWARE-CONFIG.md), which pure
-  # flake evaluation can't see.
-  home.shellAliases.nixos-switch =
-    "sudo nixos-rebuild switch --flake ~/workspace/dotfiles/.config/nixos#localhost-nixos --impure";
   home.packages = with pkgs; [
+    # Wrapper for the sole activation path (ADR-0016). It resolves the
+    # dotfiles checkout at runtime (positional arg, current directory,
+    # DOTFILES_DIR, or the existing ~/.config/dotfiles pointer), records
+    # that location for tools that need the live tree (e.g. Emacs' `init`),
+    # then rebuilds from it. Keeps the checkout path out of tracked config.
+    #
+    # --impure is required: configuration.nix locates the gitignored,
+    # machine-specific hardware-configuration.nix via runtime filesystem
+    # probing (see .config/nixos/README-HARDWARE-CONFIG.md), which pure
+    # flake evaluation can't see.
+    (writeShellApplication {
+      name = "nixos-switch";
+      runtimeInputs = [ git coreutils ];
+      text = ''
+        set -euo pipefail
+
+        pointer="$HOME/.config/dotfiles"
+
+        repo="''${1:-''${DOTFILES_DIR:-}}"
+        if [ -z "$repo" ]; then
+          repo="$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || true)"
+        fi
+        if [ -z "$repo" ] && [ -L "$pointer" ]; then
+          repo="$(readlink -f "$pointer")"
+        fi
+        if [ -z "$repo" ] || [ ! -f "$repo/.config/nixos/flake.nix" ]; then
+          echo "nixos-switch: cannot find the dotfiles checkout" >&2
+          echo "Run from inside it, pass its path, or set DOTFILES_DIR" >&2
+          exit 1
+        fi
+
+        mkdir -p "$(dirname "$pointer")"
+        ln -sfnT "$repo" "$pointer"
+
+        exec sudo nixos-rebuild switch \
+          --flake "$repo/.config/nixos#localhost-nixos" --impure
+      '';
+    })
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
     # # parentheses. Maybe you want to install Nerd Fonts with a limited number of

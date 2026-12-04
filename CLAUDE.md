@@ -22,9 +22,13 @@ terminal applications, and various GUI tools.
   applied without sudo, but its independently-pinned nixpkgs silently drifted
   from the NixOS flake's, which is what broke Beeper (stale package served
   from `$PATH` with no error). It was removed for that reason.
-- **Apply changes**:
-  `sudo nixos-rebuild switch --flake ~/workspace/dotfiles/.config/nixos#localhost-nixos --impure`
-  (or the `nixos-switch` shell alias, which wraps the same command).
+- **Apply changes**: run `nixos-switch` (a wrapper script installed by
+  `home.nix`). It resolves the dotfiles checkout at runtime (positional
+  argument, current directory, `DOTFILES_DIR`, or the existing
+  `~/.config/dotfiles` pointer), records that location at
+  `~/.config/dotfiles`, then runs
+  `sudo nixos-rebuild switch --flake "$repo/.config/nixos#localhost-nixos" --impure`.
+  The raw command still works but does not refresh the pointer.
   `--impure` is required because `hardware-configuration.nix` is
   gitignored and located via runtime filesystem probing (see
   `.config/nixos/README-HARDWARE-CONFIG.md`), which pure flake evaluation
@@ -76,9 +80,10 @@ terminal applications, and various GUI tools.
 ### System Management
 ```bash
 # Apply home-manager + system configuration (sole activation path)
+# Also records the checkout location at ~/.config/dotfiles.
 nixos-switch
-# equivalent to:
-sudo nixos-rebuild switch --flake ~/workspace/dotfiles/.config/nixos#localhost-nixos --impure
+# equivalent to, from inside the checkout:
+sudo nixos-rebuild switch --flake "$PWD/.config/nixos#localhost-nixos" --impure
 
 # System package updates (DNF for base system only)
 sudo dnf update
