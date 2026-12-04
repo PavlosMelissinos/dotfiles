@@ -150,7 +150,9 @@ drivers. It was removed after the migration to NixOS. See
 - Uses waybar, wofi, mako for desktop environment components
 
 ### Known Issues & Workarounds
-- Coming back from sleep doesn't restore laptop screen
+- Coming back from sleep sometimes left the display dead (nouveau GSP
+  fault on the RTX 4070). Addressed by the NVIDIA open modules, see
+  ADR-0019 and `docs/runbooks/black-screen-after-resume.md`
 - Firefox-wayland crashes when reloading sway/returning from sleep
 - Waybar occasionally disappears (restart with `nohup waybar &`)
 - Some applications don't respect XDG directories (Thunderbird, Viber,
