@@ -54,6 +54,7 @@ in
       then builtins.head existing
       else throw "No hardware-configuration.nix found in any expected location")
     ./vikunja.nix  # Vikunja - project management
+    ./legion-nvidia.nix  # NVIDIA open modules (legion only), ADR-0019
   ];
 
   # Boot loader configuration (GRUB for EFI)
@@ -72,7 +73,7 @@ in
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.efi.efiSysMountPoint = "/boot";
 
-  # Kernel parameters for Intel Skylake
+  # Kernel parameters for the Intel iGPU/CPU
   boot.kernelParams = [
     "intel_pstate=active"          # Intel CPU power management
     "i915.enable_fbc=1"            # Intel graphics framebuffer compression
@@ -97,7 +98,7 @@ in
     # CPU microcode updates
     cpu.intel.updateMicrocode = true;
 
-    # Graphics support (Intel HD 520)
+    # Graphics support (Intel Iris Xe)
     graphics = {
       enable = true;
       enable32Bit = true; # For 32-bit applications like Steam
@@ -229,7 +230,12 @@ in
     settings.default_session = {
       user = "greeter";
       command = "${pkgs.dbus}/bin/dbus-run-session "
-        + "${pkgs.sway}/bin/sway --config ${greeterSwayConfig}";
+        + "${pkgs.sway}/bin/sway "
+        # The NVIDIA module (legion-nvidia.nix) makes sway refuse to
+        # start without this flag, which would break login.
+        + lib.optionalString (config.networking.hostName == "legion")
+          "--unsupported-gpu "
+        + "--config ${greeterSwayConfig}";
     };
   };
 
