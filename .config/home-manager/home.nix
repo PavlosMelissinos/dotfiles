@@ -68,25 +68,10 @@ in
   # release notes.
   home.stateVersion = "23.11"; # Please read the comment before changing.
 
-  # Allow unfree packages
-  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (pkgs.lib.getName pkg) [
-    "beeper"
-    "claude-code"
-    "discord"
-    "microsoft-edge"
-    "spotify"
-    "steam"
-    "ventoy"
-    "steam-unwrapped"
-    "steam-run"
-    "viber"
-    # "stremio-server"
-    # "stremio-shell"
-  ];
-
-  nixpkgs.config.permittedInsecurePackages = [
-    "ventoy-1.1.12"
-  ];
+  # `nixpkgs.config` is owned by the NixOS module
+  # (configuration.nix): `home-manager.useGlobalPkgs` makes this profile
+  # use the system `pkgs`, and setting nixpkgs options here triggers an
+  # evaluation warning.
 
   # The home.packages option allows you to install Nix packages into your
   # environment.
@@ -242,7 +227,7 @@ in
     mpv
     musescore
     networkmanagerapplet
-    nix-software-center.packages.${pkgs.system}.default
+    nix-software-center.packages.${pkgs.stdenv.hostPlatform.system}.default
     nomacs
     nyxt
     photocraft

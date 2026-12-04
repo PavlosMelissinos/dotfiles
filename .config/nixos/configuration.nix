@@ -494,10 +494,10 @@ in
   # Allow unfree packages (for proprietary software)
   nixpkgs.config.allowUnfree = true;
 
-  # home-manager.useGlobalPkgs = true (flake.nix) means home.nix's own
-  # nixpkgs.config.permittedInsecurePackages (for ventoy) is ignored --
-  # it only applies when home-manager builds its own pkgs. Mirror it
-  # here so the shared pkgs instance actually allows it.
+  # home-manager.useGlobalPkgs = true (flake.nix) means Home Manager
+  # uses this shared `pkgs` instance, so nixpkgs.config must be set here
+  # rather than in home.nix (which would trigger an evaluation warning).
+  # Keep ventoy's insecure-package allowance here for the same reason.
   nixpkgs.config.permittedInsecurePackages = [ "ventoy-1.1.12" ];
 
   # System version (using 25.05 for newer nixpkgs)
