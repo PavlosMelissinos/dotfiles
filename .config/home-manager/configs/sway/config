@@ -152,8 +152,7 @@ workspace 6 {
 
 assign [app_id="foot" title="^main-term$"] workspace 2
 assign [app_id="emacs"] workspace 4
-assign [app_id="firefox"] workspace 3
-assign [app_id="signal"] workspace 3
+assign [app_id="firefox"] workspace 6
 assign [app_id="teams-for-linux"] workspace 3
 assign [app_id="Beeper"] workspace 3
 assign [instance="Viber"] workspace 3
@@ -166,8 +165,10 @@ exec systemctl --user import-environment WAYLAND_DISPLAY XDG_SESSION_TYPE PATH
 exec $term -T main-term
 exec emacs
 exec firefox
-exec signal-desktop
 exec viber
+exec teams-for-linux
+exec beeper
+exec thunderbird
 
 # Clamshell mode
 
