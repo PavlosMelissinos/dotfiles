@@ -57,7 +57,8 @@ terminal applications, and various GUI tools.
 - **Emacs**: `.config/emacs/init.el` - Main editor configuration
   - Uses XDG directories for cache/data/state
   - Package management through MELPA/GNU ELPA
-- **Terminal**: Alacritty configured as default terminal
+- **Terminal**: foot (`$term` in the sway config). Note `foot -t` sets
+  `$TERM`; the window title flag is `-T`.
 - **Shell**: Zsh with custom configuration
 - **Claude Code**: managed via `.config/home-manager/modules/claude-code.nix`
   (`configDir = ~/.config/claude`, see

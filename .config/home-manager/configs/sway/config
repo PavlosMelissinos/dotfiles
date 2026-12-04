@@ -150,7 +150,7 @@ workspace 6 {
     output $panel_home
 }
 
-assign [app_id="Alacritty" title=".*main-term.*"] workspace 2
+assign [app_id="foot" title="^main-term$"] workspace 2
 assign [app_id="emacs"] workspace 4
 assign [app_id="firefox"] workspace 3
 assign [app_id="signal"] workspace 3
@@ -163,7 +163,7 @@ assign [app_id="Kodi"] workspace 6
 # Make Signal compatible with xdg-open
 exec systemctl --user import-environment WAYLAND_DISPLAY XDG_SESSION_TYPE PATH
 
-exec $term -t main-term
+exec $term -T main-term
 exec emacs
 exec firefox
 exec signal-desktop
