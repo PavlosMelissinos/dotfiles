@@ -12,6 +12,7 @@ For *why* a system is built the way it is, see
 | Runbook | Symptom |
 |---|---|
 | [Beeper won't launch](beeper-wont-launch.md) | No window, no error, exit code 0 |
+| [Beeper can't send images on Signal](beeper-signal-image-upload-fails.md) | Signal attachments fail; log shows "upload attributes ... 400" |
 | [opencode sessions missing](opencode-sessions-missing.md) | Old sessions gone after a package update |
 | [Screen share fails](screen-share-no-output.md) | Teams share aborts; portal logs "no output found" |
 | [Black screen after resume](black-screen-after-resume.md) | Display stays dark after suspend; forced power-off |
