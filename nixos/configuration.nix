@@ -102,7 +102,6 @@ in
       enable32Bit = true; # For 32-bit applications like Steam
       extraPackages = with pkgs; [
         intel-media-driver  # VAAPI driver for newer Intel GPUs
-        intel-vaapi-driver  # VAAPI driver for older Intel GPUs (HD 520)
         libvdpau-va-gl
       ];
     };
