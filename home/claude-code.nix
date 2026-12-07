@@ -20,7 +20,7 @@ let
 
   # Top-level names under config/claude/ this mechanism tracks. Runtime
   # state (credentials, history, transcripts, caches, plugin checkouts,
-  # skills/synced) is deliberately left out and never touched here.
+  # skills/synced, skills/.trash) is deliberately left out and never touched here.
   claudeConfigTopLevel = [
     "settings.json"
     "keybindings.json"
@@ -72,7 +72,8 @@ let
 
   # Shared by claude-config-capture and claude-config-check: walks the
   # tracked top-level names, diffing the live copy under $live against the
-  # repo copy under $repo (skills/synced is always excluded). $mode is
+  # repo copy under $repo (skills/synced and skills/.trash are always
+  # excluded). $mode is
   # "check" (report only) or "capture" (interactively pull changes into the
   # repo working tree; never commits).
   claudeConfigSync = pkgs.writeShellScript "claude-config-sync" ''
@@ -89,7 +90,8 @@ let
       local top="$1"
       {
         if [ -d "$live/$top" ]; then
-          (cd "$live/$top" && find . -type f ! -path './synced/*' ! -path './synced')
+          (cd "$live/$top" && find . -type f ! -path './synced/*' ! -path './synced' \
+            ! -path './.trash/*' ! -path './.trash')
         elif [ -e "$live/$top" ]; then
           echo "."
         fi
