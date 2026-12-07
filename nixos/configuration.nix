@@ -1,5 +1,4 @@
 # NixOS System Configuration for pavlos@localhost
-# Generated for Fedora to NixOS migration
 # Compatible with existing home-manager setup
 
 { config, pkgs, lib, ... }:
@@ -62,13 +61,6 @@ in
     enable = true;
     efiSupport = true;
     device = "nodev";  # Don't install to a device, use EFI
-    # Configure for dual-boot if needed
-    # extraEntries = ''
-    #   menuentry "Fedora" {
-    #     set root=(hd0,1)
-    #     chainloader +1
-    #   }
-    # '';
   };
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.efi.efiSysMountPoint = "/boot";

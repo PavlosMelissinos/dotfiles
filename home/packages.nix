@@ -233,7 +233,6 @@ in
     mission-center
     mpv
     musescore
-    networkmanagerapplet
     nix-software-center.packages.${pkgs.stdenv.hostPlatform.system}.default
     nomacs
     nyxt
