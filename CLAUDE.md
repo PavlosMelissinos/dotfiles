@@ -29,7 +29,7 @@ terminal applications, and various GUI tools.
   argument, current directory, `DOTFILES_DIR`, or the existing
   `~/.config/dotfiles` pointer), records that location at
   `~/.config/dotfiles`, then runs
-  `sudo nixos-rebuild switch --flake "$repo#localhost-nixos" --impure`.
+  `sudo nixos-rebuild switch --flake "$repo#legion" --impure`.
   The raw command still works but does not refresh the pointer.
   `--impure` is required because `hardware-configuration.nix` is
   gitignored and located via runtime filesystem probing (see
@@ -106,7 +106,7 @@ deployed must have an entry in `docs/REMAINING_TASKS.md`.
 # Also records the checkout location at ~/.config/dotfiles.
 nixos-switch
 # equivalent to, from inside the checkout:
-sudo nixos-rebuild switch --flake "$PWD#localhost-nixos" --impure
+sudo nixos-rebuild switch --flake "$PWD#legion" --impure
 
 # Reload Sway configuration
 swaymsg reload

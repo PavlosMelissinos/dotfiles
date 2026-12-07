@@ -10,7 +10,7 @@ set -euo pipefail
 TARGET_DISK="/dev/sda"  # Adjust for your target disk (sda for VM, sda for physical)
 EFI_SIZE="512M"
 SWAP_SIZE="2G"
-HOSTNAME="localhost-nixos"
+HOSTNAME="legion"
 USERNAME="pavlos"
 
 # Colors for output
@@ -136,7 +136,7 @@ log "Configuration files copied successfully"
 # --impure: configuration.nix probes the filesystem for the gitignored,
 # machine-specific hardware-configuration.nix.
 log "Running NixOS installation (this may take several minutes)"
-nixos-install --root /mnt --flake /mnt/etc/nixos#localhost-nixos --impure --no-root-passwd
+nixos-install --root /mnt --flake /mnt/etc/nixos#legion --impure --no-root-passwd
 
 success "NixOS installation completed successfully!"
 log ""

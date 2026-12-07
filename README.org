@@ -53,7 +53,7 @@ environments and simplified maintenance.
    repo root, see [[docs/architecture/adr/0020-flat-repo-layout.md][ADR-0020]]):
    #+begin_src bash
    cd ~/workspace/dotfiles
-   nixos-switch   # first time: sudo nixos-rebuild switch --flake .#localhost-nixos --impure
+   nixos-switch   # first time: sudo nixos-rebuild switch --flake .#legion --impure
    #+end_src
 3. Reload Sway configuration:
    #+begin_src bash

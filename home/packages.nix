@@ -87,7 +87,7 @@ in
         ln -sfnT "$repo" "$pointer"
 
         exec sudo nixos-rebuild switch \
-          --flake "$repo#localhost-nixos" --impure
+          --flake "$repo#legion" --impure
       '';
     })
     # # It is sometimes useful to fine-tune packages, for example, by applying

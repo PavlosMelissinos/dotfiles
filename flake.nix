@@ -52,7 +52,7 @@
           home.homeDirectory = lib.mkForce "/home/${user}";
         };
     in {
-      nixosConfigurations.localhost-nixos = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.legion = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
           ./nixos/configuration.nix
