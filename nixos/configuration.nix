@@ -150,14 +150,10 @@ in
       };
     };
 
-    # Disable the global useDHCP flag as it's deprecated
+    # NetworkManager does all DHCP. Don't declare per-interface
+    # useDHCP here: that starts a second client (dhcpcd) which
+    # competes with NM and named interfaces from an older machine.
     useDHCP = false;
-
-    # Configure network interfaces
-    interfaces = {
-      enp0s31f6.useDHCP = true;  # Ethernet via ThinkPad dock
-      wlp4s0.useDHCP = true;     # WiFi interface
-    };
 
     # Firewall configuration
     firewall = {
