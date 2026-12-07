@@ -31,24 +31,21 @@ environments and simplified maintenance.
 │  └─ Configuration Management (git, zsh, emacs)  │
 └─────────────────────────────────────────────────┘
 ┌─ SYSTEM SPACE ──────────────────────────────────┐
-│  DNF/RPM (System packages only)                 │
-│  ├─ Kernel and drivers                          │
-│  ├─ System services (systemd, etc.)             │
-│  ├─ Core libraries (glibc, etc.)                │
+│  NixOS (nixos/configuration.nix)                │
+│  ├─ Kernel and drivers (NVIDIA, iwlwifi)        │
+│  ├─ System services (systemd, NetworkManager)   │
 │  └─ Hardware firmware                           │
 └─────────────────────────────────────────────────┘
 ┌─ SANDBOXED ─────────────────────────────────────┐
-│  Flatpak (Platform runtimes only)               │
-│  ├─ No user applications installed              │
-│  └─ System platform dependencies only           │
+│  Flatpak (ELIMINATED)                           │
+│  └─ No packages remaining                       │
 └─────────────────────────────────────────────────┘
 #+end_example
 
 * 🚀 Quick Start
 
 ** Prerequisites
-- Fedora-based Linux system (or compatible)
-- Nix with flakes enabled (NixOS, with home-manager as a NixOS module)
+- NixOS with flakes enabled (home-manager runs as a NixOS module)
 
 ** Installation
 1. Clone this repository, e.g. to =~/workspace/dotfiles=
@@ -87,8 +84,8 @@ environments and simplified maintenance.
 
 ** Package Management
 - *Primary*: home-manager/Nix Flakes (ALL user packages - 95+)
-- *System*: DNF/RPM (kernel, drivers, system services only)
-- *Sandboxed*: Flatpak (platform runtimes only, no user applications)
+- *System*: NixOS modules in =nixos/= (kernel, drivers, system services)
+- *Sandboxed*: none (Flatpak was eliminated)
 
 * 🔐 Security Features
 
@@ -148,8 +145,8 @@ nix flake update
 # Update specific input only:
 nix flake lock --update-input nixpkgs
 
-# System updates (base OS only):
-sudo dnf upgrade --refresh
+# System updates: update inputs, then apply
+nix flake update && nixos-switch
 
 # Check package status:
 ls ~/.nix-profile/bin/ | wc -l  # Count available binaries
@@ -265,7 +262,7 @@ sudo mount -o remount,size=15G /tmp
 
 ** Regular Tasks
 - Run =nixos-switch= after configuration changes
-- Periodic =sudo dnf upgrade --refresh= for system packages
+- Periodic =nix flake update= followed by =nixos-switch=
 - Monitor =~/.nix-profile/bin/= for binary availability
 - Update ADRs when making architectural changes
 

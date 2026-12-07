@@ -108,9 +108,6 @@ nixos-switch
 # equivalent to, from inside the checkout:
 sudo nixos-rebuild switch --flake "$PWD#localhost-nixos" --impure
 
-# System package updates (DNF for base system only)
-sudo dnf update
-
 # Reload Sway configuration
 swaymsg reload
 
@@ -256,14 +253,14 @@ knowledge base; ADRs and runbooks are where depth belongs.
 - **User Feedback**: "Claude has issues running commands that require superuser privileges"
 
 **Required Workflow**:
-1. **Identify sudo commands needed** (e.g., `sudo dnf remove viber`, `sudo mount -o remount`)
+1. **Identify sudo commands needed** (e.g., `sudo nixos-rebuild switch`, `sudo systemctl restart <unit>`)
 2. **Tell user which commands to run** - provide exact command syntax
 3. **Wait for user confirmation** that command completed successfully
 4. **Verify completion** using non-sudo commands before proceeding
 5. **Never attempt direct sudo execution** via Bash tool
 
 **Commands That Require This Workflow**:
-- Package management: `sudo dnf install/remove/update`
+- System activation: `sudo nixos-rebuild switch` (use `nixos-switch`)
 - System configuration: `sudo mount`, `sudo systemctl --system`
 - File operations in system directories: `sudo cp`, `sudo mv`, `sudo rm`
 - Network/hardware configuration requiring root privileges
@@ -312,10 +309,9 @@ git commit -m "[tool] Add feature X to improve Y
 │  └─ Configuration Management (git, zsh, emacs)  │
 └─────────────────────────────────────────────────┘
 ┌─ SYSTEM SPACE ──────────────────────────────────┐
-│  DNF/RPM (System packages only)                 │
-│  ├─ Kernel and drivers                          │
-│  ├─ System services (systemd, etc.)             │
-│  ├─ Core libraries (glibc, etc.)                │
+│  NixOS (nixos/configuration.nix)                │
+│  ├─ Kernel and drivers (NVIDIA, iwlwifi)        │
+│  ├─ System services (systemd, NetworkManager)   │
 │  └─ Hardware firmware                           │
 └─────────────────────────────────────────────────┘
 ┌─ SANDBOXED ─────────────────────────────────────┐
