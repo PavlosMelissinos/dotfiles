@@ -480,6 +480,9 @@ in
       # Optimize store
       auto-optimise-store = true;
 
+      # 256 MiB; the default (64 MiB) overflows on large downloads
+      download-buffer-size = 268435456;
+
       # Keep ~/.nix-profile and ~/.nix-defexpr out of ~ (ADR-0018)
       use-xdg-base-directories = true;
     };

@@ -510,17 +510,17 @@ in
     hsts-file = ${config.xdg.cacheHome}/wget-hsts
   '';
 
-  # TODO(xdg): migrate the remaining raw configs in ../<app> into
-  # ../config/<app> and deploy them via xdg.configFile:
-  #   - mpv        -> xdg.configFile."mpv" (mpv.conf, input.conf, scripts/)
-  #   - swappy     -> xdg.configFile."swappy/config"
-  #   - wlogout    -> xdg.configFile."wlogout" (layout, style.css)
-  #   - flashfocus -> xdg.configFile."flashfocus/flashfocus.yml"
-  #   - nix        -> prefer nix.settings over a raw .config/nix/nix.conf
-  #   - nixos      -> system-level config, belongs in /etc/nixos (not HM)
-  #   - swaylock   -> re-enable programs.swaylock / home.file (config already
-  #                   exists at ../config/swaylock/config)
-  # Also flag: sway/config still references ~/.guix-profile (line 58).
+  xdg.configFile."swappy/config".source = ../config/swappy/config;
+
+  # wlogout: the icon paths in style.css are a placeholder, because the
+  # icons only exist inside the package's store path.
+  xdg.configFile."wlogout/layout".source = ../config/wlogout/layout;
+  xdg.configFile."wlogout/style.css".text =
+    builtins.replaceStrings [ "@wlogout@" ] [ "${pkgs.wlogout}" ]
+      (builtins.readFile ../config/wlogout/style.css);
+
+  # Tracked but not deployed yet (mpv, flashfocus, swaylock, u2f scripts,
+  # pavolume): see "Not-yet-deployed configs" in docs/REMAINING_TASKS.md.
 
   programs.firefox = {
     enable = true;

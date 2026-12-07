@@ -100,7 +100,7 @@ The previous session successfully resolved all **critical security vulnerabiliti
 **Status**: Foundation created, minor updates needed
 
 **U2F Monitoring**:
-- ✅ Test suite created: `~/.local/bin/u2f-*` scripts
+- ✅ Test suite created: `bin/u2f-*` scripts
 - ✅ Automated monitoring script available
 - ⏳ **TODO**: Set up periodic automated testing (cron job)
 
@@ -180,6 +180,31 @@ home-manager switch --dry-run
 **Task 4 Complete When**:
 - U2F monitoring automated
 - Documentation reflects current state
+
+### **Task 5: Not-yet-deployed configs** (added 2026-12-07, ADR-0020)
+**Priority**: Low
+**Status**: Tracked in the repo but not deployed by the flake
+
+These files moved into the flat layout untouched. Each needs a decision
+before it gets wired up through home-manager (`xdg.configFile` for
+`config/<app>`, `home.file` for `bin/`):
+
+- **mpv** (`config/mpv/`): review and renew the config
+  (`mpv.conf`, the two input maps, `scripts/autosub.lua`), then deploy
+  as `xdg.configFile."mpv"`. mpv is already installed.
+- **U2F / security keys** (`bin/u2f-*.sh`): bring hardware keys back on
+  NixOS (`security.pam.u2f`, key mappings; see ADR-0004) and
+  review or rewrite the three test scripts as part of that. CLAUDE.md's
+  U2F section still describes the Fedora-era `/etc/u2f_mappings`.
+- **flashfocus** (`config/flashfocus/`): not installed, and the sway
+  `exec` lines are commented out (`config/sway/config`, "TODO(xdg)").
+  Package it and re-enable, or delete the config.
+- **pavolume** (`bin/pavolume`): obsolete. It needs `/bin/perl` and
+  `pacmd`, neither of which exist on NixOS/PipeWire, and its sway
+  bindings are commented out. Replace with `wpctl`, or delete.
+- **swaylock** (`config/swaylock/config`): `swaylock -f` is used by sway
+  but its config is not deployed; the `programs.swaylock` block in
+  `home/default.nix` is commented out.
 
 ---
 
