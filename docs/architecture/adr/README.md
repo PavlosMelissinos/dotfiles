@@ -24,3 +24,4 @@ _Generated 2026-05-04_
 | 18 | [ADR-0017: Machine-local plugin keys in Claude Code settings](0017-claude-settings-machine-local-keys) | Accepted | 2026-11-05 |
 | 19 | [ADR-0018: XDG Enforcement for Non-Compliant Apps](0018-xdg-enforcement-non-compliant-apps) | Accepted | 2026-11-09 |
 | 20 | [ADR-0019: NVIDIA Open Kernel Modules with PRIME Offload](0019-nvidia-open-kernel-modules) | Accepted | 2026-12-04 |
+| 21 | [ADR-0020: Flat Repository Layout (flake at the root)](0020-flat-repo-layout) | Accepted | 2026-12-07 |
