@@ -12,14 +12,10 @@
       url = "github:PavlosMelissinos/nix-software-center";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    dotfiles = {
-      url = "github:PavlosMelissinos/dotfiles";
-      flake = false;  # Treat as source, not flake
-    };
   };
 
   outputs = { self, nixpkgs, nixpkgs-unstable, home-manager
-            , nix-software-center, dotfiles }:
+            , nix-software-center }:
     let
       lib = nixpkgs.lib;
 
@@ -47,9 +43,8 @@
       };
 
       # home.nix is shaped for pavlos (home.username/homeDirectory are
-      # hardcoded at its top); any other account needs the same
-      # mkForce override the standalone home-manager flake
-      # (.config/home-manager/flake.nix) already uses for pmelissinos.
+      # hardcoded at its top); any other account needs an mkForce
+      # override of both.
       homeModulesFor = user:
         [ ../home-manager/home.nix ]
         ++ lib.optional (user != "pavlos") {
@@ -82,7 +77,7 @@
               home-manager.users.${primaryUser}.imports =
                 homeModulesFor primaryUser;
               home-manager.extraSpecialArgs = {
-                inherit dotfiles nix-software-center;
+                inherit nix-software-center;
               };
             })
         ];

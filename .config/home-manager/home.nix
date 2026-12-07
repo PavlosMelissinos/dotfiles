@@ -517,7 +517,6 @@ in
   #   - swappy     -> xdg.configFile."swappy/config"
   #   - wlogout    -> xdg.configFile."wlogout" (layout, style.css)
   #   - flashfocus -> xdg.configFile."flashfocus/flashfocus.yml"
-  #   - clojure    -> git submodule; decide submodule vs flake input vs nixpkgs
   #   - nix        -> prefer nix.settings over a raw .config/nix/nix.conf
   #   - nixos      -> system-level config, belongs in /etc/nixos (not HM)
   #   - swaylock   -> re-enable programs.swaylock / home.file (config already
