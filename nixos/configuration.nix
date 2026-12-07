@@ -89,8 +89,14 @@ in
   # Intel CNVi Bluetooth has been observed dropping off the USB bus
   # after a "reset full-speed device" error. USB autosuspend is the
   # most common trigger for this on Intel btusb controllers.
+  #
+  # iwlmvm power_scheme=1 turns off the Intel Wi-Fi firmware's own
+  # power management (NM's powersave=false doesn't touch it). Added
+  # for frequent "missed beacons" disconnects; see
+  # docs/runbooks/wifi-drops-missed-beacons.md.
   boot.extraModprobeConfig = ''
     options btusb enable_autosuspend=0
+    options iwlmvm power_scheme=1
   '';
 
   # Hardware support

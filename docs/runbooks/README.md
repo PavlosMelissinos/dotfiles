@@ -16,3 +16,4 @@ For *why* a system is built the way it is, see
 | [opencode sessions missing](opencode-sessions-missing.md) | Old sessions gone after a package update |
 | [Screen share fails](screen-share-no-output.md) | Teams share aborts; portal logs "no output found" |
 | [Black screen after resume](black-screen-after-resume.md) | Display stays dark after suspend; forced power-off |
+| [Wi-Fi drops (missed beacons)](wifi-drops-missed-beacons.md) | Reconnects every few seconds; iwlwifi logs "missed beacons" |
