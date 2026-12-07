@@ -37,7 +37,7 @@ process:
 - Autostart `nm-applet` (tray icon; already an installed package via
   `networkmanagerapplet`) and a polkit authentication agent (wrapped from
   the already-installed `polkit_gnome` package, since its binary lives
-  under `libexec/` and isn't on `$PATH`) in `configs/sway/config`.
+  under `libexec/` and isn't on `$PATH`) in `config/sway/config`.
 - Import the actual `.ovpn` profile with
   `nmcli connection import type openvpn file ...` (a one-time, manual, live
   step — it creates root-owned connection/secret state under
@@ -73,6 +73,6 @@ being stuck on Wi-Fi's VPN-induced `LIMITED` state.
   cause behind [ADR-0014](0014-systemd-resolved-for-vpn-dns.md)'s DNS-stall
   workaround. That file lives in a different repo and isn't ours to change.
 - Waybar has a half-built, commented-out `custom/vpn` module
-  (`configs/waybar/config:12`) for an always-visible bar indicator. Not
+  (`config/waybar/config:12`) for an always-visible bar indicator. Not
   needed — the tray icon covers status/connect/disconnect — but worth
   resurrecting later if wanted.

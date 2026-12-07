@@ -1,7 +1,7 @@
 # ADR-0016: Single Home Manager Activation Path via NixOS Module
 
 **Date**: 2026-11-03
-**Status**: Accepted (paths updated by ADR-0020)
+**Status**: Accepted (file paths superseded by ADR-0020)
 
 ## Context
 

@@ -27,7 +27,7 @@ systemd), so none of them are found and the share is aborted.
 
 ## Fix
 
-`.config/nixos/configuration.nix` sets an absolute-path chooser:
+`nixos/configuration.nix` sets an absolute-path chooser:
 
 ```nix
 xdg.portal.wlr.settings.screencast = {

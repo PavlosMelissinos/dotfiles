@@ -13,25 +13,27 @@ terminal applications, and various GUI tools.
 ## Package Management & Configuration
 
 ### home-manager (Nix Flakes) - SOLE PACKAGE MANAGER
-- **Configuration**: `.config/home-manager/home.nix` (plus `modules/` and
-  `configs/`) declares packages and services, but has no flake of its own
-  — it's imported by the NixOS flake (`.config/nixos/flake.nix`), which is
-  the **only** activation path. See
+- **Configuration**: the `home/` modules (`home/default.nix` imports the
+  topic files: `packages.nix`, `shell.nix`, `desktop.nix`, ...) declare
+  packages and services, but have no flake of their own — they are
+  imported by the flake at the repo root (`flake.nix`), which is the
+  **only** activation path. Layout: see [ADR-0020](docs/architecture/adr/0020-flat-repo-layout.md)
+  and "Repository Layout" below. See
   [ADR-0016](docs/architecture/adr/0016-single-home-manager-activation-path.md):
-  a standalone `.config/home-manager/flake.nix` used to exist and could be
+  a standalone `home-manager/flake.nix` used to exist and could be
   applied without sudo, but its independently-pinned nixpkgs silently drifted
   from the NixOS flake's, which is what broke Beeper (stale package served
   from `$PATH` with no error). It was removed for that reason.
 - **Apply changes**: run `nixos-switch` (a wrapper script installed by
-  `home.nix`). It resolves the dotfiles checkout at runtime (positional
+  `home/packages.nix`). It resolves the dotfiles checkout at runtime (positional
   argument, current directory, `DOTFILES_DIR`, or the existing
   `~/.config/dotfiles` pointer), records that location at
   `~/.config/dotfiles`, then runs
-  `sudo nixos-rebuild switch --flake "$repo/.config/nixos#localhost-nixos" --impure`.
+  `sudo nixos-rebuild switch --flake "$repo#localhost-nixos" --impure`.
   The raw command still works but does not refresh the pointer.
   `--impure` is required because `hardware-configuration.nix` is
   gitignored and located via runtime filesystem probing (see
-  `.config/nixos/README-HARDWARE-CONFIG.md`), which pure flake evaluation
+  `nixos/README-HARDWARE-CONFIG.md`), which pure flake evaluation
   can't see. **Requires sudo for every change** — this is the deliberate
   tradeoff ADR-0016 makes in exchange for a single nixpkgs pin.
 - **Manages 95+ packages**: ALL development tools, desktop applications,
@@ -49,25 +51,46 @@ terminal applications, and various GUI tools.
 - Daemon stopped and disabled permanently
 - **Result**: Clean home-manager-only package management achieved
 
+## Repository Layout
+
+Defined by [ADR-0020](docs/architecture/adr/0020-flat-repo-layout.md). The
+repo is no longer a `$HOME` overlay; everything reaches `$HOME` through
+home-manager.
+
+```
+flake.nix flake.lock   # root of the single activation path
+nixos/                 # NixOS system modules (configuration.nix, ...)
+home/                  # home-manager modules (Nix code only)
+config/<app>/          # raw files, deployed to ~/.config/<app>
+bin/                   # scripts (not all deployed yet)
+docs/                  # ADRs, runbooks, proposals
+```
+
+Adding a raw config: put it in `config/<app>/` and deploy it with
+`xdg.configFile` in the matching `home/` module. Anything tracked but not
+deployed must have an entry in `docs/REMAINING_TASKS.md`.
+
 ## Key Configuration Files
 
 ### Window Manager & Desktop
-- **Sway config**: `.config/sway/config` - Wayland compositor configuration
-- **Waybar**: Window manager bar configuration
-- **Wofi**: Application launcher (dmenu replacement)
-- **Swaylock**: Screen lock (DISABLED - unlock issues with Nix version)
+- **Sway config**: `config/sway/config` - Wayland compositor configuration
+- **Waybar**: `config/waybar/` - Window manager bar configuration
+- **Wofi**: `config/wofi/` - Application launcher (dmenu replacement)
+- **Swaylock**: used by sway (`swaylock -f`). `config/swaylock/config` is
+  not deployed yet (see `docs/REMAINING_TASKS.md`). The old "unlock
+  issues" belonged to the ThinkPad/Fedora install, not this machine.
 
 ### Development Environment
-- **Emacs**: `.config/emacs/init.el` - Main editor configuration
+- **Emacs**: `config/emacs/init.el` - Main editor configuration
   - Uses XDG directories for cache/data/state
   - Package management through MELPA/GNU ELPA
 - **Terminal**: foot (`$term` in the sway config). Note `foot -t` sets
   `$TERM`; the window title flag is `-T`.
 - **Shell**: Zsh with custom configuration
-- **Claude Code**: managed via `.config/home-manager/modules/claude-code.nix`
+- **Claude Code**: managed via `home/claude-code.nix`
   (`configDir = ~/.config/claude`, see
   [ADR-0013](docs/architecture/adr/0013-claude-code-xdg-config.md)).
-  `configs/claude/settings.json` (and future `agents/`, `commands/`,
+  `config/claude/settings.json` (and future `agents/`, `commands/`,
   `skills/`, etc.) deploy as **writable** files, so `/config`, `/model`,
   and plugins work normally. Run `claude-config-capture` to pull an
   approved live change back into the repo (`git diff` it, then commit);
@@ -83,7 +106,7 @@ terminal applications, and various GUI tools.
 # Also records the checkout location at ~/.config/dotfiles.
 nixos-switch
 # equivalent to, from inside the checkout:
-sudo nixos-rebuild switch --flake "$PWD/.config/nixos#localhost-nixos" --impure
+sudo nixos-rebuild switch --flake "$PWD#localhost-nixos" --impure
 
 # System package updates (DNF for base system only)
 sudo dnf update
@@ -92,14 +115,14 @@ sudo dnf update
 swaymsg reload
 
 # Update flake inputs (like package updates in traditional package managers)
-cd ~/workspace/dotfiles/.config/nixos && nix flake update
+cd ~/workspace/dotfiles && nix flake update
 ```
 
 ### Package Management (Flakes)
 ```bash
-cd ~/workspace/dotfiles/.config/nixos
+cd ~/workspace/dotfiles
 
-# 1. Edit ../home-manager/home.nix to add/remove packages
+# 1. Edit home/packages.nix to add/remove packages
 # 2. Apply configuration
 nixos-switch   # see ADR-0016; sudo required every time
 
@@ -139,7 +162,7 @@ drivers. It was removed after the migration to NixOS. See
   which breaks spacing in Viber's QtWebEngine UI (see ADR-0012)
 - **Rendering**: runs via XWayland (`QT_QPA_PLATFORM=xcb`)
 - **Repository cleanliness**: no binary files or AppImage in git
-- **Location**: declared in `home.nix` packages
+- **Location**: declared in `home/packages.nix`
 
 ## Architecture Notes
 
@@ -166,7 +189,7 @@ drivers. It was removed after the migration to NixOS. See
   drop even though the network works: NetworkManager's connectivity check
   got stuck on a stale guess. Fixed generally by enabling
   `networking.networkmanager.settings.connectivity` in
-  `.config/nixos/configuration.nix`; `nmcli networking connectivity check`
+  `nixos/configuration.nix`; `nmcli networking connectivity check`
   forces an immediate recheck if it recurs.
 - Same "no internet" symptom while the work VPN is connected has a different
   cause: DNS stalls ~13s per lookup because the tunnel doesn't replace the
@@ -273,7 +296,7 @@ git commit -m "[tool] Add feature X to improve Y
   for complete standards
 
 **Common Prefixes:**
-- `[home-manager]` - Package management, home.nix changes
+- `[home-manager]` - Package management, `home/` module changes
 - `[sway]` - Window manager configuration
 - `[docs]` - Documentation updates (CLAUDE.md, README, etc.)
 - `[git]` - Git configuration and workflow changes
@@ -303,10 +326,9 @@ git commit -m "[tool] Add feature X to improve Y
 
 ## File Monitoring
 
-The `.gitignore` file specifies which configuration files are tracked:
-- Most of `.local/` is ignored except `.local/bin/pavolume`
-- All of `.config/` is tracked
-- Root-level configuration files like `.gitconfig` are tracked
+`.gitignore` is a plain ignore list (ADR-0020): everything is tracked
+except the machine-specific `nixos/hardware-configuration.nix`, nix build
+results (`result`), `nix-secret.conf` and Claude Code per-machine state.
 
 ## Collaboration Guidelines
 

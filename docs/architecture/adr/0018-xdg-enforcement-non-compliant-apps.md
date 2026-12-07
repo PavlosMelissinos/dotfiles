@@ -16,7 +16,7 @@ exported `HISTFILE` (zsh history), which any bash child would write into.
 ## Decision
 
 - Per-app relocation variables live in `home.sessionVariables`
-  (`.config/home-manager/home.nix`), not `.zprofile`.
+  (`home/session.nix`), not `.zprofile`.
 - Relocated: `KUBECONFIG`, `KUBECACHEDIR`, `AZURE_CONFIG_DIR`,
   `NPM_CONFIG_CACHE`, `NUGET_PACKAGES`, `DOTNET_CLI_HOME`,
   `CHECKPOINT_DISABLE=1` (terraform), `WGETRC` (hsts file in cache).

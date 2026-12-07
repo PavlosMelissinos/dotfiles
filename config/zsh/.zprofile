@@ -4,7 +4,7 @@ export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_STATE_HOME="$HOME/.local/state"
 export XDG_DATA_DIRS=$HOME/.nix-profile/share:$HOME/.share:"${XDG_DATA_DIRS:-/usr/local/share/:/usr/share/}"
 
-# Per-app XDG relocation vars live in home.nix (home.sessionVariables),
+# Per-app XDG relocation vars live in home/session.nix (home.sessionVariables),
 # see ADR-0018. Only shell-specific bits stay here.
 export DOCKER_CONFIG="$XDG_CONFIG_HOME"/docker
 export TMUX_HOME="$XDG_CONFIG_HOME/tmux" # used by oh-my-tmux

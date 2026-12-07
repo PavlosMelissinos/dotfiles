@@ -48,21 +48,17 @@ environments and simplified maintenance.
 
 ** Prerequisites
 - Fedora-based Linux system (or compatible)
-- Nix package manager installed
-- home-manager configured
+- Nix with flakes enabled (NixOS, with home-manager as a NixOS module)
 
 ** Installation
-1. Clone this repository to your home directory
-2. Enable Nix flakes (if not already enabled):
+1. Clone this repository, e.g. to =~/workspace/dotfiles=
+2. Apply the system + home-manager configuration (the flake is at the
+   repo root, see [[docs/architecture/adr/0020-flat-repo-layout.md][ADR-0020]]):
    #+begin_src bash
-   echo "experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf
+   cd ~/workspace/dotfiles
+   nixos-switch   # first time: sudo nixos-rebuild switch --flake .#localhost-nixos --impure
    #+end_src
-3. Apply home-manager flake configuration:
-   #+begin_src bash
-   cd ~/.config/home-manager
-   home-manager switch --flake .
-   #+end_src
-4. Reload Sway configuration:
+3. Reload Sway configuration:
    #+begin_src bash
    swaymsg reload
    #+end_src
@@ -72,21 +68,21 @@ environments and simplified maintenance.
 ** Desktop Environment
 | Component | Purpose                        | Configuration               |
 |-----------+--------------------------------+-----------------------------|
-| [[https://swaywm.org/][Sway]]      | Wayland compositor & tiling WM | =.config/sway/config=         |
-| [[https://github.com/Alexays/Waybar][Waybar]]    | Status bar                     | =.config/waybar/=             |
-| [[https://hg.sr.ht/~scoopta/wofi][Wofi]]      | Application launcher           | =.config/wofi/=               |
-| [[https://github.com/emersion/mako][Mako]]      | Notification daemon            | =.config/mako/=               |
-| [[https://github.com/swaywm/swaylock][Swaylock]]  | Screen locker (DISABLED)       | =.config/swaylock/= (unused)  |
+| [[https://swaywm.org/][Sway]]      | Wayland compositor & tiling WM | =config/sway/config=          |
+| [[https://github.com/Alexays/Waybar][Waybar]]    | Status bar                     | =config/waybar/=              |
+| [[https://hg.sr.ht/~scoopta/wofi][Wofi]]      | Application launcher           | =config/wofi/=                |
+| [[https://github.com/emersion/mako][Mako]]      | Notification daemon            | =config/mako/=                |
+| [[https://github.com/swaywm/swaylock][Swaylock]]  | Screen locker (DISABLED)       | =config/swaylock/= (undeployed)|
 | [[https://github.com/emersion/kanshi][Kanshi]]    | Multi-monitor management       | =.config/kanshi/=             |
 | [[https://gitlab.com/chinstrap/gammastep][Gammastep]] | Blue light filter              | Configured via home-manager |
 
 ** Development Tools
 | Tool      | Purpose                        | Configuration            |
 |-----------+--------------------------------+--------------------------|
-| [[https://www.gnu.org/software/emacs/][Emacs]]     | Primary editor (XDG compliant) | =.config/emacs/init.el=    |
-| [[https://alacritty.org/][Alacritty]] | Terminal emulator              | =.config/alacritty/=       |
+| [[https://www.gnu.org/software/emacs/][Emacs]]     | Primary editor (XDG compliant) | =config/emacs/init.el=     |
+| [[https://alacritty.org/][Alacritty]] | Terminal emulator              | =config/alacritty/=        |
 | [[https://www.zsh.org/][Zsh]]       | Shell with custom theme        | =.config/zsh/=             |
-| [[https://github.com/tmux/tmux][Tmux]]      | Terminal multiplexer           | =.config/tmux/=            |
+| [[https://github.com/tmux/tmux][Tmux]]      | Terminal multiplexer           | =config/tmux/=             |
 | Git       | Version control                | Managed via home-manager |
 
 ** Package Management
@@ -123,12 +119,15 @@ All applications are configured to respect XDG directories where possible:
 ** Repository Structure
 #+begin_example
 .
-├── .config/              # Application configurations
-│   ├── home-manager/     # Nix package & config management
+├── flake.nix flake.lock  # Single activation path (NixOS + home-manager)
+├── nixos/                # System configuration
+├── home/                 # home-manager modules (packages, shell, desktop, ...)
+├── config/               # Raw app configs, deployed to ~/.config/<app>
 │   ├── sway/             # Window manager configuration
 │   ├── waybar/           # Status bar configuration
 │   ├── emacs/            # Editor configuration
 │   └── zsh/              # Shell configuration
+├── bin/                  # Scripts
 ├── docs/                 # Documentation & ADRs
 │   └── architecture/adr/ # Architecture Decision Records
 ├── CLAUDE.md             # AI assistant guidance
@@ -139,9 +138,9 @@ All applications are configured to respect XDG directories where possible:
 
 ** Package Management
 #+begin_src bash
-# Install new packages: Edit .config/home-manager/home.nix, then:
-cd ~/.config/home-manager
-home-manager switch --flake .
+# Install new packages: Edit home/packages.nix, then:
+cd ~/workspace/dotfiles
+nixos-switch
 
 # Update flake inputs (like package updates):
 nix flake update
@@ -159,8 +158,8 @@ ls ~/.nix-profile/bin/ | wc -l  # Count available binaries
 ** Configuration Updates
 #+begin_src bash
 # Apply home-manager changes:
-cd ~/.config/home-manager
-home-manager switch --flake .
+cd ~/workspace/dotfiles
+nixos-switch
 
 # Reload Sway:
 swaymsg reload
@@ -265,7 +264,7 @@ sudo mount -o remount,size=15G /tmp
 * 🔄 Maintenance
 
 ** Regular Tasks
-- Run =home-manager switch= after configuration changes
+- Run =nixos-switch= after configuration changes
 - Periodic =sudo dnf upgrade --refresh= for system packages
 - Monitor =~/.nix-profile/bin/= for binary availability
 - Update ADRs when making architectural changes
@@ -273,7 +272,7 @@ sudo mount -o remount,size=15G /tmp
 ** Backup Strategy
 - Configuration files are tracked in git
 - XDG compliance allows selective backup (exclude cache directories)
-- Complete user environment reproducible from =home.nix=
+- Complete user environment reproducible from the flake (=flake.nix=, =nixos/=, =home/=)
 
 * 📈 System Status
 

@@ -27,7 +27,7 @@ your real sessions.
 ## Fix
 
 This repo pins the db explicitly in `home.sessionVariables`
-(`.config/home-manager/home.nix`) so it no longer matters which channel
+(`home/session.nix`) so it no longer matters which channel
 value a given nixpkgs revision bakes in:
 
 ```nix
@@ -62,5 +62,5 @@ and the other db file isn't growing.
 
 If a future nixpkgs revision changes `OPENCODE_CHANNEL` to something new
 and your actual data file has a different name than `opencode-stable.db`,
-update the `OPENCODE_DB` value in `home.nix` to match whichever file
+update the `OPENCODE_DB` value in `home/session.nix` to match whichever file
 actually holds your session history, rather than removing the pin.

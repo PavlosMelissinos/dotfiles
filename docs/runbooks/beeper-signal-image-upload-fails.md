@@ -28,10 +28,10 @@ It is not a filesystem, sandbox or XDG issue. (The recurring
 ## Fix
 
 Update Beeper. It comes from the `nixpkgs-unstable` overlay in
-`.config/nixos/flake.nix`, so bump that input:
+`flake.nix`, so bump that input:
 
 ```bash
-cd ~/workspace/dotfiles/.config/nixos
+cd ~/workspace/dotfiles
 nix flake update nixpkgs-unstable
 nixos-switch
 ```

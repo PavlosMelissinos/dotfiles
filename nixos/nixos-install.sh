@@ -113,35 +113,30 @@ fi
 
 log "Hardware configuration generated successfully"
 
-# Step 5: Copy our custom configuration
-log "Copying custom NixOS configuration"
+# Step 5: Copy the dotfiles repo (flake root) into the target system
+log "Copying dotfiles repository to /mnt/etc/nixos"
 
-# Check if we have the configuration directory
-NIXOS_CONFIG_DIR="/home/pavlos/.config/nixos"
-if [[ ! -d "$NIXOS_CONFIG_DIR" ]]; then
-    error "NixOS configuration directory not found at $NIXOS_CONFIG_DIR"
+# The flake lives at the repo root (ADR-0020); home-manager modules and
+# raw configs come along because they sit inside the same tree.
+DOTFILES_DIR="${DOTFILES_DIR:-/home/pavlos/workspace/dotfiles}"
+if [[ ! -f "$DOTFILES_DIR/flake.nix" ]]; then
+    error "Dotfiles repository not found at $DOTFILES_DIR (set DOTFILES_DIR)"
 fi
 
-# Copy our configuration files
-cp "$NIXOS_CONFIG_DIR/configuration.nix" /mnt/etc/nixos/
-cp "$NIXOS_CONFIG_DIR/flake.nix" /mnt/etc/nixos/
-
-# Also need home-manager configuration
-HOME_MANAGER_CONFIG_DIR="/home/pavlos/.config/home-manager"
-if [[ -d "$HOME_MANAGER_CONFIG_DIR" ]]; then
-    log "Copying home-manager configuration"
-    mkdir -p /mnt/home/pavlos/.config
-    cp -r "$HOME_MANAGER_CONFIG_DIR" /mnt/home/pavlos/.config/
-    chown -R 1000:1000 /mnt/home/pavlos
-else
-    warn "home-manager configuration not found, will need to be copied manually after installation"
-fi
+# Keep the generated hardware-configuration.nix from step 4
+cp /mnt/etc/nixos/hardware-configuration.nix /tmp/hardware-configuration.nix
+rm -rf /mnt/etc/nixos
+mkdir -p /mnt/etc/nixos
+(cd "$DOTFILES_DIR" && tar --exclude=.git -cf - .) | tar -xf - -C /mnt/etc/nixos
+cp /tmp/hardware-configuration.nix /mnt/etc/nixos/nixos/hardware-configuration.nix
 
 log "Configuration files copied successfully"
 
 # Step 6: Run NixOS installation
+# --impure: configuration.nix probes the filesystem for the gitignored,
+# machine-specific hardware-configuration.nix.
 log "Running NixOS installation (this may take several minutes)"
-nixos-install --root /mnt --flake /mnt/etc/nixos#localhost-nixos --no-root-passwd
+nixos-install --root /mnt --flake /mnt/etc/nixos#localhost-nixos --impure --no-root-passwd
 
 success "NixOS installation completed successfully!"
 log ""
@@ -149,9 +144,8 @@ log "Next steps:"
 log "1. Reboot into your new NixOS system"
 log "2. Login as user '$USERNAME' with password 'temppass123'"
 log "3. Change your password: passwd"
-log "4. If home-manager wasn't copied, run:"
-log "   mkdir -p ~/.config && scp -r user@host:~/.config/home-manager ~/.config/"
-log "   cd ~/.config/home-manager && home-manager switch --flake ."
+log "4. Clone the dotfiles repo and apply it from there:"
+log "   git clone <repo-url> ~/workspace/dotfiles"
+log "   cd ~/workspace/dotfiles && nixos-switch"
 
-log ""
 warn "The system is ready for reboot. Run 'reboot' to start your new NixOS system."

@@ -42,7 +42,7 @@ nixos-switch                                             # re-apply; picks up th
 If it's still too old after that, the overlay's `nixpkgs-unstable` pin
 itself is behind upstream — update it:
 ```bash
-cd ~/workspace/dotfiles/.config/nixos
+cd ~/workspace/dotfiles
 nix flake lock --update-input nixpkgs-unstable
 nixos-switch
 ```

@@ -31,8 +31,8 @@ design.
 ## Decision
 
 Use `configDir` for the XDG location, but not `settings`. Instead,
-`.config/home-manager/modules/claude-code.nix` deploys
-`configs/claude/` as **writable, ordinary files** and syncs them with
+`home/claude-code.nix` deploys
+`config/claude/` as **writable, ordinary files** and syncs them with
 Nix-native `home.activation` plus two helper commands — no store symlink,
 no translation into Nix syntax, ever.
 
@@ -43,7 +43,7 @@ programs.claude-code = {
 };
 ```
 
-**Tracked** (`configs/claude/`, in the repo): `settings.json`,
+**Tracked** (`config/claude/`, in the repo): `settings.json`,
 `keybindings.json`, `CLAUDE.md`, `agents/`, `commands/`, `output-styles/`,
 `hooks/`, `skills/` (excluding `skills/synced/`, which the CLI downloads on
 its own).
@@ -91,7 +91,7 @@ you review the result with `git diff` and commit it yourself.
   it. `git diff`/`git status` show drift explicitly; nothing is silently
   out of sync.
 - ✅ **Portable**: a new machine needs the repo cloned to
-  `~/workspace/dotfiles` and `home-manager switch --flake .` — the tracked
+  `~/workspace/dotfiles` and `nixos-switch` run — the tracked
   files (settings, and later agents/commands/skills) deploy immediately.
 - ✅ **Never clobbers unsaved work**: the hash-record check means a switch
   can never silently discard an in-app change you haven't captured yet.
@@ -104,7 +104,7 @@ you review the result with `git diff` and commit it yourself.
   repo lives at `~/workspace/dotfiles`. A clone anywhere else needs the
   path in `claudeDotfilesRepo` updated.
 - ⚠️ **Deleting a tracked key needs a capture.** Removing something from
-  `configs/claude/settings.json` by hand in the repo, without also editing
+  `config/claude/settings.json` by hand in the repo, without also editing
   or removing it live, leaves the live copy holding the old value
   (deploy only ever overwrites existing keys via a whole-file copy, not a
   merge — but the live *file* is what a capture would show as changed, so
@@ -114,7 +114,7 @@ you review the result with `git diff` and commit it yourself.
   end up under `~/.config/claude` rather than `$XDG_STATE_HOME` or
   `$XDG_DATA_HOME`, because Claude Code has only one config directory to
   point at.
-- ⚠️ **Never put secrets in a tracked file.** `configs/claude/` is
+- ⚠️ **Never put secrets in a tracked file.** `config/claude/` is
   committed to the repo; credentials live in `.credentials.json`/
   `.claude.json`, which this mechanism does not touch, and MCP server
   configs with embedded secrets should stay untracked too.
@@ -136,7 +136,7 @@ you review the result with `git diff` and commit it yourself.
 ## References
 
 - [ADR-0003: XDG Base Directory Specification Compliance][adr0003]
-- `.config/home-manager/modules/claude-code.nix`
+- `home/claude-code.nix`
 - home-manager `programs.claude-code` module:
   `modules/programs/claude-code.nix` (home-manager `release-26.05`)
 

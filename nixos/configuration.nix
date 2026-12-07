@@ -499,7 +499,7 @@ in
 
   # home-manager.useGlobalPkgs = true (flake.nix) means Home Manager
   # uses this shared `pkgs` instance, so nixpkgs.config must be set here
-  # rather than in home.nix (which would trigger an evaluation warning).
+  # rather than in home/*.nix (which would trigger an evaluation warning).
   # Keep ventoy's insecure-package allowance here for the same reason.
   nixpkgs.config.permittedInsecurePackages = [ "ventoy-1.1.12" ];
 

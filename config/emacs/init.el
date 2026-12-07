@@ -24,7 +24,7 @@
   (setq native-comp-async-report-warnings-errors 'silent))
 
 ;; Tree-sitter grammars are installed by home-manager into Emacs' own
-;; package lib dir (programs.emacs.extraPackages in home.nix), which is
+;; package lib dir (programs.emacs.extraPackages in home/editor.nix), which is
 ;; already on treesit-extra-load-path via the Emacs wrapper. No extra
 ;; env var or load-path wiring is needed here.
 (require 'treesit)
@@ -45,7 +45,7 @@
 (defconst emacs-config-home user-emacs-directory)
 (defconst emacs-config-home-writable
   (when dotfiles-home
-    (expand-file-name ".config/home-manager/configs/emacs/" dotfiles-home)))
+    (expand-file-name "config/emacs/" dotfiles-home)))
 (defconst emacs-cache-home (expand-file-name "emacs/" (or (getenv "XDG_CACHE_HOME") "~/.cache/")))
 (defconst emacs-data-home (expand-file-name "emacs/" (or (getenv "XDG_DATA_HOME") "~/.local/share/")))
 (defconst emacs-state-home (expand-file-name "emacs/" (or (getenv "XDG_STATE_HOME") "~/.local/state/")))

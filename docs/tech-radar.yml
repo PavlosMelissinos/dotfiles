@@ -67,7 +67,7 @@ entries:
     description: >
       Primary text editor. Package management via MELPA/GNU ELPA. XDG directories
       for cache, data, and state. home-manager installs and configures all packages.
-      Main config in .config/emacs/init.el.
+      Main config in config/emacs/init.el.
     links: []
 
   - name: Alacritty
@@ -87,7 +87,7 @@ entries:
     tags: [shell]
     description: >
       Interactive shell with custom prompt and plugins. Managed via home-manager
-      rc.plug system. Plain zshrc in .config/zsh/ sourced from home.nix.
+      rc.plug system. Plain zshrc in home/zshrc, inlined by home/shell.nix.
     links: []
 
   - name: Waybar

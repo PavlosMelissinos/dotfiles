@@ -26,7 +26,7 @@ the only recovery the user knew.
 ## Decision
 
 Use NVIDIA's **open kernel modules** (`hardware.nvidia.open = true`) with
-PRIME offload, in `.config/nixos/legion-nvidia.nix`:
+PRIME offload, in `nixos/legion-nvidia.nix`:
 
 - Intel renders the desktop; the NVIDIA GPU renders on demand
   (`nvidia-offload <cmd>`) and drives HDMI.

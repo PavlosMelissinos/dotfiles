@@ -27,7 +27,7 @@ nouveau 0000:01:00.0: gsp: mmu fault queued
 nouveau ... errored - disabling channel
 ```
 
-Fixed by the NVIDIA open modules (`.config/nixos/legion-nvidia.nix`). If
+Fixed by the NVIDIA open modules (`nixos/legion-nvidia.nix`). If
 you still see `NVRM: Xid` lines, the fix did not hold; note the Xid
 number and the kernel and driver versions.
 

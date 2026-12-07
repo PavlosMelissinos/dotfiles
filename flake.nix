@@ -42,7 +42,7 @@
         # home-machine-hostname = "pavlos"; # add once that host exists
       };
 
-      # home.nix is shaped for pavlos (home.username/homeDirectory are
+      # home/ is shaped for pavlos (home.username/homeDirectory are
       # hardcoded at its top); any other account needs an mkForce
       # override of both.
       homeModulesFor = user:
