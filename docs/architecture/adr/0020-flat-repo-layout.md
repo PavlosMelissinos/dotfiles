@@ -45,7 +45,10 @@ docs/
 Rules:
 
 - `config/<x>` is deployed to `~/.config/<x>` (via `xdg.configFile`).
-- `home/` and `nixos/` hold Nix only, never raw app config.
+- `home/` and `nixos/` hold Nix only, never raw app config. The one
+  exception is text that Nix inlines into a generated file (e.g.
+  `home/zshrc`, read into the zsh init), which sits next to the module
+  that consumes it.
 - Anything tracked in the repo must be deployed by the flake, or be
   documentation. Files that are not yet deployed get a follow-up entry
   in `docs/REMAINING_TASKS.md`, not a silent place in the tree.

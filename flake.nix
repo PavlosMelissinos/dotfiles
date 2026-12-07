@@ -46,7 +46,7 @@
       # hardcoded at its top); any other account needs an mkForce
       # override of both.
       homeModulesFor = user:
-        [ ../home-manager/home.nix ]
+        [ ./home ]
         ++ lib.optional (user != "pavlos") {
           home.username = lib.mkForce user;
           home.homeDirectory = lib.mkForce "/home/${user}";
@@ -55,7 +55,7 @@
       nixosConfigurations.localhost-nixos = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
-          ./configuration.nix
+          ./nixos/configuration.nix
           ({ ... }: {
             nixpkgs.overlays = [
               (final: prev: {

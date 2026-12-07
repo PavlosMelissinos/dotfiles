@@ -1,7 +1,7 @@
 # Claude Code config: writable live dir, manually-approved capture.
 # See docs/architecture/adr/0013-claude-code-xdg-config.md.
 #
-# configs/claude/ in this repo is deployed to a WRITABLE ~/.config/claude
+# config/claude/ in this repo is deployed to a WRITABLE ~/.config/claude
 # (not a read-only Nix-store symlink), because Claude Code writes its own
 # settings.json at runtime (/model, /config, plugins). home.activation
 # below only ever copies repo -> live, and only when the live file has no
@@ -10,13 +10,15 @@
 { config, lib, pkgs, ... }:
 
 let
-  claudeDotfilesRepo = "${config.home.homeDirectory}/workspace/dotfiles";
+  # The checkout is located at run time through the pointer that
+  # nixos-switch maintains (~/.config/dotfiles, see home/default.nix);
+  # the conventional location is only a fallback.
+  claudeDotfilesPointer = "${config.xdg.configHome}/dotfiles";
+  claudeDotfilesFallback = "${config.home.homeDirectory}/workspace/dotfiles";
   claudeConfigDir = "${config.xdg.configHome}/claude";
-  claudeConfigRepoDir =
-    "${claudeDotfilesRepo}/.config/home-manager/configs/claude";
   claudeConfigStateDir = "${config.xdg.stateHome}/claude-config/deployed";
 
-  # Top-level names under configs/claude/ this mechanism tracks. Runtime
+  # Top-level names under config/claude/ this mechanism tracks. Runtime
   # state (credentials, history, transcripts, caches, plugin checkouts,
   # skills/synced) is deliberately left out and never touched here.
   claudeConfigTopLevel = [
@@ -77,7 +79,9 @@ let
     set -uo pipefail
     mode="$1"
     live="${claudeConfigDir}"
-    repo="${claudeConfigRepoDir}"
+    dotfiles="$(readlink -f "${claudeDotfilesPointer}" 2>/dev/null || true)"
+    [ -d "$dotfiles/config/claude" ] || dotfiles="${claudeDotfilesFallback}"
+    repo="$dotfiles/config/claude"
     state="${claudeConfigStateDir}"
     mkdir -p "$repo" "$state"
 
@@ -139,7 +143,7 @@ let
           y | Y)
             # Must match the activation script's stateFile naming
             # ($claudeState/$relPath.sha256, relPath relative to
-            # configs/claude), or a captured file looks "uncaptured"
+            # config/claude), or a captured file looks "uncaptured"
             # forever on the next switch.
             stateFile="$state/$label.sha256"
             if [ -e "$liveFile" ]; then
@@ -147,7 +151,7 @@ let
               ${claudeNorm} "$label" "$liveFile" > "$repoFile"
               ${claudeNorm} "$label" "$liveFile" | sha256sum \
                 | cut -d' ' -f1 > "$stateFile"
-              echo "Captured $label. Review with: git -C ${claudeDotfilesRepo} diff -- .config/home-manager/configs/claude/$top"
+              echo "Captured $label. Review with: git -C $dotfiles diff -- config/claude/$top"
             else
               rm -f "$repoFile" "$stateFile"
               echo "Removed $label from the repo."
@@ -192,11 +196,11 @@ in
     '')
   ];
 
-  # Deploys configs/claude/ into the writable ~/.config/claude, per the
+  # Deploys config/claude/ into the writable ~/.config/claude, per the
   # rules in ADR-0013: never overwrite a live file that has uncaptured
   # edits (its hash no longer matches what was last deployed/captured).
   home.activation.claudeConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    claudeSrc="${./../configs/claude}"
+    claudeSrc="${../config/claude}"
     claudeLive="${claudeConfigDir}"
     claudeState="${claudeConfigStateDir}"
     run mkdir -p "$claudeLive" "$claudeState"

@@ -20,7 +20,7 @@ let
 
   # Minimal, greeter-only sway session: puts the Dell monitor on the
   # left (matching the normal session layout in
-  # configs/sway/outputs-work.conf) and shows the faded wallpaper on
+  # config/sway/outputs-work.conf) and shows the faded wallpaper on
   # whichever output ReGreet isn't using. Focusing the Dell before
   # launching ReGreet puts its window there; if the Dell isn't
   # connected the focus command just fails and ReGreet opens on the
