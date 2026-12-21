@@ -23,7 +23,9 @@
       # move fast enough that the stable channel lags behind
       # compatibility requirements (e.g. Beeper's server-side
       # account-schema migrations: beeper, claude-code, opencode), or
-      # they aren't in the stable channel yet (photocraft).
+      # they aren't in the stable channel yet (photocraft), or the stable
+      # version is broken (teams-for-linux 2.23 never opens the call
+      # window; fixed upstream in 2.26).
       unstable-pkgs = import nixpkgs-unstable {
         system = "x86_64-linux";
         config.allowUnfreePredicate = pkg:
@@ -63,6 +65,7 @@
                 claude-code = unstable-pkgs.claude-code;
                 opencode = unstable-pkgs.opencode;
                 photocraft = unstable-pkgs.photocraft;
+                teams-for-linux = unstable-pkgs.teams-for-linux;
               })
             ];
           })
