@@ -237,7 +237,6 @@ in
     nomacs
     nyxt
     photocraft
-    pidgin
     (pkgs.writeShellScriptBin "publii" ''
       export LD_LIBRARY_PATH="${pkgs.libsecret}/lib:$LD_LIBRARY_PATH"
       exec ${pkgs.publii}/bin/Publii \

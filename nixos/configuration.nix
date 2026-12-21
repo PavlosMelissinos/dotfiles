@@ -34,7 +34,7 @@ let
 
     exec "swaymsg focus output 'Dell Inc. DELL U2518D 3C4YP88P229L'; \
           ${pkgs.dbus}/bin/dbus-run-session \
-          ${lib.getExe config.programs.regreet.package}; \
+          ${lib.getExe config.services.displayManager.regreet.package}; \
           swaymsg exit"
   '';
 in
@@ -232,11 +232,11 @@ in
     };
   };
 
-  # ReGreet greeter; the programs.regreet module manages the
+  # ReGreet greeter; the regreet module manages the
   # config/CSS, greeter user, and accounts-daemon dependency, but is
   # launched from greeterSwayConfig above (under sway) instead of its
   # default cage session.
-  programs.regreet = {
+  services.displayManager.regreet = {
     enable = true;
     settings = {
       background = {
@@ -277,7 +277,7 @@ in
   # System services
   services = {
     # Persist journals across reboots to inspect a freeze after a call.
-    journald.extraConfig = "Storage=persistent";
+    journald.settings.Journal.Storage = "persistent";
 
     # Time synchronization
     chrony.enable = true;
@@ -494,7 +494,7 @@ in
   # uses this shared `pkgs` instance, so nixpkgs.config must be set here
   # rather than in home/*.nix (which would trigger an evaluation warning).
   # Keep ventoy's insecure-package allowance here for the same reason.
-  nixpkgs.config.permittedInsecurePackages = [ "ventoy-1.1.12" ];
+  nixpkgs.config.permittedInsecurePackages = [ "ventoy-1.1.18" ];
 
   # System version (using 25.05 for newer nixpkgs)
   system.stateVersion = "25.05";
