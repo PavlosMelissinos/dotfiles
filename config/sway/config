@@ -159,6 +159,12 @@ assign [instance="Viber"] workspace 3
 assign [app_id="thunderbird"] workspace 5
 assign [app_id="Kodi"] workspace 6
 
+# Teams "Meeting compact view" (the Call Monitor pop-out) is meant to be a
+# small always-on-top controls window. On workspace 3's tabbed container it
+# gets tiled full-size and hides the main window, where the meeting stage and
+# participants live. Float it and keep it on every workspace.
+for_window [app_id="teams-for-linux" title="^Meeting compact view"] floating enable, sticky enable
+
 # Make Signal compatible with xdg-open
 exec systemctl --user import-environment WAYLAND_DISPLAY XDG_SESSION_TYPE PATH
 
