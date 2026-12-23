@@ -1,0 +1,30 @@
+/*
+ * Teams' "Segoe UI" webfonts contain no Greek, so Greek text falls back
+ * to whichever system font fontconfig picks, and accents can detach from
+ * their letters. Route Greek letters and combining marks to one complete
+ * local font so each accent comes from the same font as its letter.
+ */
+@font-face {
+  font-family: "Segoe UI";
+  src: local("Noto Sans"), local("NotoSans-Regular");
+  unicode-range: U+0300-036F, U+0370-03FF, U+1F00-1FFF;
+  font-weight: 100 500;
+}
+@font-face {
+  font-family: "Segoe UI";
+  src: local("Noto Sans Bold"), local("NotoSans-Bold");
+  unicode-range: U+0300-036F, U+0370-03FF, U+1F00-1FFF;
+  font-weight: 600 900;
+}
+@font-face {
+  font-family: "Segoe UI Web (West European)";
+  src: local("Noto Sans"), local("NotoSans-Regular");
+  unicode-range: U+0300-036F, U+0370-03FF, U+1F00-1FFF;
+  font-weight: 100 500;
+}
+@font-face {
+  font-family: "Segoe UI Web (West European)";
+  src: local("Noto Sans Bold"), local("NotoSans-Bold");
+  unicode-range: U+0300-036F, U+0370-03FF, U+1F00-1FFF;
+  font-weight: 600 900;
+}

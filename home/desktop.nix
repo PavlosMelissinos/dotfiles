@@ -23,6 +23,13 @@
     force = true;
   };
 
+  # Teams: Greek accents detach from letters without a complete Greek
+  # font (its Segoe UI webfont has none). config.json is deliberately
+  # not deployed: Teams rewrites it from its Settings menu, so it must
+  # stay writable. It needs appearance.cssLocation pointing at this file.
+  xdg.configFile."teams-for-linux/greek-fonts.css".source =
+    ../config/teams-for-linux/greek-fonts.css;
+
   xdg.configFile."mako/config".source = ../config/mako/config;
 
 

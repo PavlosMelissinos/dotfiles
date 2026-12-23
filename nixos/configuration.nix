@@ -452,6 +452,7 @@ in
       # Essential fonts (more managed by home-manager)
       dejavu_fonts
       font-awesome
+      noto-fonts  # Greek coverage for Teams, see config/teams-for-linux
       powerline-fonts
     ];
 
