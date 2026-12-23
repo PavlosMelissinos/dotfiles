@@ -5,23 +5,18 @@
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-6",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-6"
   },
-  "model": "opusplan",
-  "enabledPlugins": {
-    "pyright-lsp@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "langfuse-observability@langfuse-observability": true
-  },
-  "modelSettings": {
-    "claude-sonnet-5-6": {
-      "effortLevel": "medium"
-    }
-  },
-  "tui": "fullscreen",
-  "theme": "auto",
   "attribution": {
     "commit": "",
     "pr": "",
     "sessionUrl": false
+  },
+  "model": "opusplan",
+  "enabledPlugins": {
+    "pyright-lsp@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "langfuse-observability@langfuse-observability": false,
+    "cc-plugin-you-should-know@builtin": true,
+    "langfuse-observability@anthropic-plugin-directory": false
   },
   "extraKnownMarketplaces": {
     "langfuse-observability": {
@@ -29,6 +24,11 @@
         "source": "github",
         "repo": "langfuse/Claude-Observability-Plugin"
       }
+    }
+  },
+  "modelSettings": {
+    "claude-sonnet-5-6": {
+      "effortLevel": "medium"
     }
   },
   "pluginConfigs": {
@@ -42,6 +42,18 @@
         "CC_LANGFUSE_CAPTURE_IMAGES": true,
         "CC_LANGFUSE_STATE_DIR": "/home/pmelissinos/.local/state/claude/langfuse"
       }
+    },
+    "langfuse-observability@anthropic-plugin-directory": {
+      "options": {
+        "LANGFUSE_BASE_URL": "https://cloud.langfuse.com",
+        "LANGFUSE_USER_ID": "pmelissinos",
+        "CC_LANGFUSE_DEBUG": false,
+        "CC_LANGFUSE_SKILL_TAGS": true,
+        "CC_LANGFUSE_CAPTURE_SKILL_CONTENT": false,
+        "CC_LANGFUSE_CAPTURE_IMAGES": true
+      }
     }
-  }
+  },
+  "tui": "fullscreen",
+  "theme": "auto"
 }
