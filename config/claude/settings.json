@@ -1,7 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "env": {
-    "DISABLE_AUTOUPDATER": "1"
+    "DISABLE_AUTOUPDATER": "1",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-6",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-6"
   },
   "model": "opusplan",
   "enabledPlugins": {
@@ -10,7 +12,7 @@
     "langfuse-observability@langfuse-observability": true
   },
   "modelSettings": {
-    "claude-sonnet-5": {
+    "claude-sonnet-5-6": {
       "effortLevel": "medium"
     }
   },
