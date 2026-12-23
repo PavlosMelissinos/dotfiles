@@ -141,6 +141,10 @@ in
     pkg-config  # Build tool for development libraries
     pyright
     (python312.withPackages(ps: with ps; [yapf requests]))
+    # Only for its python3.14 binary: `uv run --python 3.14` (Claude Code's
+    # Langfuse hook) needs one, and uv's downloaded builds can't run on
+    # NixOS. lowPrio keeps python3 at 3.12.
+    (lib.lowPrio python314)
     rclone
     rlwrap
     rustc
