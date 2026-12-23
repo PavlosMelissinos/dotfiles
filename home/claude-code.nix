@@ -38,10 +38,14 @@ let
   # re-applied from the live file when a repo update is deployed over it.
   # See ADR-0017.
   claudeLocalOptionKeys = [ "LANGFUSE_PUBLIC_KEY" "LANGFUSE_SECRET_KEY" ];
+  # Whole top-level settings.json keys handled the same way. autoMode holds
+  # generated environment notes that describe work projects.
+  claudeLocalTopKeys = [ "autoMode" ];
   jq = "${pkgs.jq}/bin/jq";
 
   claudeSettingsStrip = pkgs.writeText "claude-settings-strip.jq" ''
-    if .pluginConfigs then
+    del(${lib.concatMapStringsSep ", " (k: ".${k}") claudeLocalTopKeys})
+    | if .pluginConfigs then
       .pluginConfigs |= map_values(
         if .options then
           .options |= del(${lib.concatMapStringsSep ", " (k: ".${k}")
@@ -51,11 +55,14 @@ let
   '';
 
   claudeSettingsKeep = pkgs.writeText "claude-settings-keep.jq" ''
-    (.pluginConfigs // {})
-    | map_values({options: ((.options // {})
-        | with_entries(select(.key | IN(${lib.concatMapStringsSep ", "
-            (k: ''"${k}"'') claudeLocalOptionKeys}))))})
-    | with_entries(select(.value.options | length > 0))
+    with_entries(select(.key | IN(${lib.concatMapStringsSep ", "
+        (k: ''"${k}"'') claudeLocalTopKeys})))
+    + ((.pluginConfigs // {})
+      | map_values({options: ((.options // {})
+          | with_entries(select(.key | IN(${lib.concatMapStringsSep ", "
+              (k: ''"${k}"'') claudeLocalOptionKeys}))))})
+      | with_entries(select(.value.options | length > 0))
+      | if length > 0 then {pluginConfigs: .} else {} end)
   '';
 
   # norm <label> <file>: the comparable form of a tracked file. Only
@@ -224,7 +231,7 @@ in
           keep=$(${jq} -f ${claudeSettingsKeep} "$liveFile" 2>/dev/null || echo '{}')
           tmp=$(mktemp)
           if ${jq} --indent 2 --argjson keep "$keep" \
-              'if ($keep | length) > 0 then . * {pluginConfigs: $keep} else . end' \
+              '. * $keep' \
               "$srcFile" > "$tmp"; then
             run install -m644 "$tmp" "$liveFile"
           else

@@ -36,13 +36,19 @@ new machine: deploy, then run `/plugin configure` once to enter the keys.
 To add another per-machine option, append its name to
 `claudeLocalOptionKeys`.
 
+The whole top-level `autoMode` key is machine-local too
+(`claudeLocalTopKeys`), with the same compare, capture and deploy rules.
+It holds generated notes about work projects (hosts, paths, secret file
+locations) that must not reach a public repo. It does not carry over to a
+new machine.
+
 ## Consequences
 
 - One-time warning on machines deployed before this change: the recorded
   hash was over the raw file, so `settings.json` looks uncaptured once.
   Run `claude-config-capture` to refresh it.
-- Only `pluginConfigs.<plugin>.options.<name>` is filtered. A secret placed
-  elsewhere in `settings.json` is still captured as-is.
+- Only `autoMode` and `pluginConfigs.<plugin>.options.<name>` are filtered.
+  A secret placed elsewhere in `settings.json` is still captured as-is.
 - The state dir is an absolute path
   (`/home/pmelissinos/.local/state/claude/langfuse`) because the plugin
   rejects relative ones; it assumes the same username on every machine.
