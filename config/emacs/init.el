@@ -743,16 +743,42 @@
 (use-package magit
   :ensure t
   :diminish auto-revert-mode
+  :init
+  ;; Soft diff palette, tinted from the doom-one background (#282c34).
+  ;; doom-one draws refined (word-level) changes in inverse video, which is
+  ;; glaring on rewritten paragraphs, so those only get a stronger tint.
+  ;; Theme attributes stack, so :inverse-video and :weight must be explicit.
+  ;; Set with `custom-set-faces' rather than :custom-face: the latter uses
+  ;; `face-spec-set', which doom-one (loaded later) silently overrides.
+  (custom-set-faces
+   '(magit-diff-file-heading-highlight
+     ((t (:background "#2f3441" :weight semi-bold :extend t))))
+   '(magit-diff-hunk-heading
+     ((t (:background "#31354a" :foreground "#8f94b8" :extend t))))
+   '(magit-diff-hunk-heading-highlight
+     ((t (:background "#3d4263" :foreground "#d0d3ee" :extend t :weight semi-bold))))
+   '(magit-diff-added
+     ((t (:background "#2c3734" :foreground "#8fab7c" :extend t))))
+   '(magit-diff-added-highlight
+     ((t (:background "#2e3b36" :foreground "#a9c795" :extend t :weight normal))))
+   '(magit-diff-removed
+     ((t (:background "#372e36" :foreground "#bd8289" :extend t))))
+   '(magit-diff-removed-highlight
+     ((t (:background "#3d3039" :foreground "#dc9aa1" :extend t :weight normal))))
+   '(diff-refine-added
+     ((t (:background "#45604a" :foreground "#d3e8c5" :inverse-video nil))))
+   '(diff-refine-removed
+     ((t (:background "#6a414c" :foreground "#f2cdd1" :inverse-video nil))))
+   '(smerge-refined-added
+     ((t (:inherit diff-refine-added :inverse-video nil))))
+   '(smerge-refined-removed
+     ((t (:inherit diff-refine-removed :inverse-video nil)))))
   :custom-face
   (magit-blame-date ((t (:background "#404040" :foreground "#F2804F"))))
   (magit-blame-heading ((t (:background "#404040" :foreground "#073642"))))
   (magit-blame-name ((t (:inherit magit-blame-heading :background "#404040" :foreground "#F2804F"))))
   (magit-blame-summary ((t (:background "#404040" :foreground "#F2804F" :weight bold))))
-  (magit-diff-file-heading-highlight ((t (:background "#073642" :weight semi-bold))))
-  (magit-diff-hunk-heading ((t (:background "#009F00" :foreground "black"))))
-  (magit-diff-hunk-heading-highlight ((t (:background "#5FFF5F" :foreground "black"))))
   (magit-popup-argument ((t (:foreground "white"))))
-  (smerge-refined-added ((t (:inherit smerge-refined-change :background "#227022"))))
   :custom
   (git-commit-finish-query-functions nil)
   (git-commit-summary-max-length 120)
