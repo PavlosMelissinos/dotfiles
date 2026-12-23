@@ -1,4 +1,4 @@
-;;; tiling.el --- changing window layout
+;;; tiling.el --- changing window layout -*- lexical-binding: t; -*-
 
 ;; Created: Fang lungang 11/14/2010
 ;; Modified: Fang Lungang 11/13/2015 10:09>
@@ -91,7 +91,7 @@
   (other-window 1)
   (set-window-buffer nil (car (cdr bufs)))
   (condition-case nil                ; in case too many windows
-      (mapcar
+      (mapc
        (lambda (buf)
          "split and set other buffers"
          (funcall (if horizontal
@@ -120,7 +120,7 @@
   (delete-other-windows)
   (set-window-buffer nil (car bufs))
   (condition-case nil                ; in case too many windows
-      (mapcar
+      (mapc
        (lambda (buf)
          "split and set other buffers"
          (funcall (if horizontal
@@ -151,12 +151,11 @@
       ;; default, re-arrange current windows
       (when (< (length bufs) numOfWins)
         ;;also show some recently viewed buffers except mini-buffer etc.
-        (mapcar (lambda (x)
-                  (unless
-                      (and (string= " " (substring (buffer-name x) 0 1))
+        (dolist (x (buffer-list))
+          (unless (or (and (string= " " (substring (buffer-name x) 0 1))
                            (null (buffer-file-name x)))
-                    (add-to-list 'bufs x t)))
-                (buffer-list))
+                      (memq x bufs))
+            (setq bufs (append bufs (list x)))))
         ;; Still no enough bufs, repeat current buffer
         (while (< (length bufs) numOfWins)
           (setq bufs (append bufs (list (car bufs)))))
